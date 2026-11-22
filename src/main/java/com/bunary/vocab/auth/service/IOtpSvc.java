@@ -29,4 +29,8 @@ public interface IOtpSvc {
 
     AuthResponseDTO verifyOtp(OtpResponseDTO otpResponse);
 
+    void sendForgotPasswordOtp(String email);
+
+    void verifyForgotPasswordOtp(String email, String otp);
+
 }

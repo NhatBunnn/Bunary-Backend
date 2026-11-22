@@ -15,6 +15,7 @@ import com.bunary.vocab.dto.reponse.OtpResponseDTO;
 import com.bunary.vocab.exception.ApiException;
 import com.bunary.vocab.mapper.UserMapper;
 import com.bunary.vocab.model.User;
+import com.bunary.vocab.model.enums.AuthProviderEnum;
 import com.bunary.vocab.security.JwtTokenProvider;
 import com.bunary.vocab.security.JwtUtil;
 import com.bunary.vocab.service.email.IEmailService;
@@ -224,6 +225,73 @@ public class OtpSvc implements IOtpSvc {
         AuthResponseDTO authDTO = new AuthResponseDTO();
         authDTO = userMapper.convertToAuthResponseDTO(user, accessToken, refreshToken, responseCookie);
         return authDTO;
+    }
+
+    @Override
+    public void sendForgotPasswordOtp(String email) {
+        User user = this.userService.findByEmail(email);
+        if (user == null) {
+            throw new ApiException(ErrorCode.USER_NOT_FOUND);
+        }
+
+        if (user.getProvider() != null) {
+            throw new ApiException(ErrorCode.ACCOUNT_OAUTH_CANNOT_RESET);
+        }
+
+        String lockKey = "otp:forgot:lock:" + email;
+        Boolean isLocked = redisTemplate.hasKey(lockKey);
+        if (isLocked != null && isLocked) {
+            throw new ApiException(ErrorCode.OTP_LOCKED);
+        }
+
+        String resendKey = "otp:forgot:resend:" + email;
+        Long resendTtl = redisTemplate.getExpire(resendKey, TimeUnit.SECONDS);
+        if (resendTtl != null && resendTtl > 0) {
+            throw new ApiException(ErrorCode.OTP_RESEND_TOO_SOON);
+        }
+
+        String otp = generateOtp();
+        String otpKey = "otp:forgot:" + email;
+        redisTemplate.opsForValue().set(otpKey, otp, 5, TimeUnit.MINUTES);
+        redisTemplate.opsForValue().set(resendKey, "1", 30, TimeUnit.SECONDS);
+
+        emailService.sendForgotPasswordCode(email, otp);
+    }
+
+    @Override
+    public void verifyForgotPasswordOtp(String email, String otp) {
+        String lockKey = "otp:forgot:lock:" + email;
+        Boolean isLocked = redisTemplate.hasKey(lockKey);
+        if (isLocked != null && isLocked) {
+            throw new ApiException(ErrorCode.OTP_LOCKED);
+        }
+
+        String otpKey = "otp:forgot:" + email;
+        String storedOtp = redisTemplate.opsForValue().get(otpKey);
+
+        if (storedOtp == null) {
+            throw new ApiException(ErrorCode.OTP_EXPIRED);
+        }
+
+        if (!storedOtp.equals(otp)) {
+            String attemptKey = "otp:forgot:attempt:" + email;
+            Long attempts = redisTemplate.opsForValue().increment(attemptKey);
+            if (attempts != null && attempts == 1) {
+                redisTemplate.expire(attemptKey, 30, TimeUnit.MINUTES);
+            }
+
+            if (attempts != null && attempts >= 3) {
+                redisTemplate.opsForValue().set(lockKey, "1", 30, TimeUnit.MINUTES);
+                redisTemplate.delete(otpKey);
+                throw new ApiException(ErrorCode.OTP_LOCKED);
+            }
+
+            throw new ApiException(ErrorCode.OTP_INVALID);
+        }
+
+        // Successfully verified
+        redisTemplate.delete(otpKey);
+        redisTemplate.delete("otp:forgot:attempt:" + email);
     }
 
 }

@@ -19,6 +19,8 @@ import com.bunary.vocab.dto.SuccessReponseDTO;
 import com.bunary.vocab.dto.reponse.AuthResponseDTO;
 import com.bunary.vocab.dto.reponse.OtpResponseDTO;
 import com.bunary.vocab.dto.reponse.VerifyCodeReponseDTO;
+import com.bunary.vocab.dto.request.ForgotPasswordRequestDTO;
+import com.bunary.vocab.dto.request.ResetPasswordRequestDTO;
 import com.bunary.vocab.dto.request.UserRequestDTO;
 import com.bunary.vocab.exception.ApiException;
 import com.bunary.vocab.service.VerifyCode.IVerifyCodeService;
@@ -149,6 +151,32 @@ public class AuthController {
                                                 .statusCode(200)
                                                 .message("Logged out successfully")
                                                 .data(result)
+                                                .build());
+        }
+
+        @PostMapping("/forgot-password/send-otp")
+        public ResponseEntity<SuccessReponseDTO<Boolean>> forgotPasswordSendOtp(
+                        @RequestBody ForgotPasswordRequestDTO request) {
+                this.authService.forgotPasswordSendOtp(request.getEmail());
+
+                return ResponseEntity.ok()
+                                .body(SuccessReponseDTO.<Boolean>builder()
+                                                .statusCode(200)
+                                                .message("Mã xác thực đã được gửi về email")
+                                                .data(true)
+                                                .build());
+        }
+
+        @PostMapping("/forgot-password/reset")
+        public ResponseEntity<SuccessReponseDTO<Boolean>> resetPassword(
+                        @RequestBody ResetPasswordRequestDTO request) {
+                this.authService.resetPassword(request);
+
+                return ResponseEntity.ok()
+                                .body(SuccessReponseDTO.<Boolean>builder()
+                                                .statusCode(200)
+                                                .message("Đặt lại mật khẩu thành công")
+                                                .data(true)
                                                 .build());
         }
 }

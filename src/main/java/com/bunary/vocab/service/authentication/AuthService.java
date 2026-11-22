@@ -20,6 +20,7 @@ import com.bunary.vocab.auth.service.IOtpSvc;
 import com.bunary.vocab.code.ErrorCode;
 import com.bunary.vocab.dto.reponse.AuthResponseDTO;
 import com.bunary.vocab.dto.reponse.VerifyCodeReponseDTO;
+import com.bunary.vocab.dto.request.ResetPasswordRequestDTO;
 import com.bunary.vocab.dto.request.UserRequestDTO;
 import com.bunary.vocab.exception.ApiException;
 import com.bunary.vocab.mapper.UserMapper;
@@ -333,6 +334,43 @@ public class AuthService implements IAuthService {
         authDTO = userMapper.convertToAuthResponseDTO(currentUser, null, null, responseCookie);
 
         return authDTO;
+    }
+
+    @Override
+    public void forgotPasswordSendOtp(String email) {
+        if (email == null || email.trim().isEmpty()) {
+            throw new ApiException(ErrorCode.BAD_REQUEST);
+        }
+        this.otpSvc.sendForgotPasswordOtp(email.trim());
+    }
+
+    @Override
+    @Transactional
+    public void resetPassword(ResetPasswordRequestDTO request) {
+        if (request == null || request.getEmail() == null || request.getOtp() == null || request.getNewPassword() == null) {
+            throw new ApiException(ErrorCode.BAD_REQUEST);
+        }
+
+        if (request.getNewPassword().length() < 6) {
+            throw new ApiException(ErrorCode.PASSWORD_TOO_SHORT);
+        }
+
+        if (request.getConfirmPassword() != null && !request.getNewPassword().equals(request.getConfirmPassword())) {
+            throw new ApiException(ErrorCode.PASSWORD_NOT_MATCH);
+        }
+
+        this.otpSvc.verifyForgotPasswordOtp(request.getEmail().trim(), request.getOtp().trim());
+
+        User user = this.userService.findByEmail(request.getEmail().trim());
+        if (user == null) {
+            throw new ApiException(ErrorCode.USER_NOT_FOUND);
+        }
+
+        user.setPassword(this.passwordEncoder.encode(request.getNewPassword()));
+        if (!user.isEmailVerified()) {
+            user.setEmailVerified(true);
+        }
+        this.userRepository.save(user);
     }
 
 }

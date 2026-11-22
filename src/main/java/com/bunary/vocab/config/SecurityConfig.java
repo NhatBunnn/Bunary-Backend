@@ -81,6 +81,7 @@ public class SecurityConfig {
                                 "/oauth2/error.html",
                                 "/api/v1/auth/verify-email",
                                 "/api/v1/auth/send-otp",
+                                "/api/v1/auth/forgot-password/**",
                                 "/removeaccount",
                                 "/api/v1/auth/refresh-Token",
                                 "/ws/**",

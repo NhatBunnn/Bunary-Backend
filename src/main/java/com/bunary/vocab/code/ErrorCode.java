@@ -67,7 +67,12 @@ public enum ErrorCode {
     EMAIL_CODE_ATTEMPTS_EXCEEDED(429, "EMAIL_CODE_ATTEMPTS_EXCEEDED", "Too many verification attempts"),
     EMAIL_CODE_USED(400, "EMAIL_CODE_USED", "Email verification code already used"),
     EMAIL_SEND_FAILED(500, "EMAIL_SEND_FAILED", "Failed to send email"),
-    EMAIL_CODE_NOT_FOUND(404, "EMAIL_CODE_NOT_FOUND", "Email verification code not found");
+    EMAIL_CODE_NOT_FOUND(404, "EMAIL_CODE_NOT_FOUND", "Email verification code not found"),
+
+    // Password
+    PASSWORD_NOT_MATCH(400, "PASSWORD_NOT_MATCH", "Password confirmation does not match"),
+    PASSWORD_TOO_SHORT(400, "PASSWORD_TOO_SHORT", "Password must be at least 6 characters"),
+    ACCOUNT_OAUTH_CANNOT_RESET(400, "ACCOUNT_OAUTH_CANNOT_RESET", "Google accounts cannot reset password this way");
 
     private final int code;
     private final String errorCode;
