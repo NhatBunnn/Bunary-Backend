@@ -28,7 +28,6 @@ import com.bunary.vocab.service.CloudinaryService.CloudinaryService;
 import com.bunary.vocab.user.model.Friendship;
 import com.bunary.vocab.user.model.enums.FriendshipStatusEnum;
 import com.bunary.vocab.user.repository.FriendshipRepo;
-import com.querydsl.jpa.impl.JPAQueryFactory;
 
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;

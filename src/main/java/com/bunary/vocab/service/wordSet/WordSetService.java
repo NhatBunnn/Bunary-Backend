@@ -27,9 +27,6 @@ import com.bunary.vocab.mapper.UserMapper;
 import com.bunary.vocab.mapper.WordMapper;
 import com.bunary.vocab.mapper.WordSetMapper;
 import com.bunary.vocab.mapper.WordSetStatMapper;
-import com.bunary.vocab.model.QUser;
-import com.bunary.vocab.model.QWordSet;
-import com.bunary.vocab.model.QWordSetStat;
 import com.bunary.vocab.model.Tag;
 import com.bunary.vocab.model.User;
 import com.bunary.vocab.model.Word;
@@ -45,14 +42,14 @@ import com.bunary.vocab.repository.WordSetStatRepo;
 import com.bunary.vocab.repository.WordSetTagRepository;
 import com.bunary.vocab.security.SecurityUtil;
 import com.bunary.vocab.service.CloudinaryService.CloudinaryService;
+import com.bunary.vocab.service.specification.WordSetSpec;
 import com.bunary.vocab.user.dto.event.ActorEventDTO;
 import com.bunary.vocab.util.wordSet.WordSetStatCalculator;
 import com.bunary.vocab.wordset.dto.event.WordSetEventDTO;
 import com.bunary.vocab.wordset.event.WordsetCreatedEvent;
-import com.querydsl.core.BooleanBuilder;
-import com.querydsl.core.types.OrderSpecifier;
-import com.querydsl.core.types.Projections;
-import com.querydsl.jpa.impl.JPAQueryFactory;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
@@ -77,9 +74,6 @@ public class WordSetService implements IWordSetService {
 
     // Event Publisher
     private final ApplicationEventPublisher publisher;
-
-    // QueryDSL
-    private final JPAQueryFactory queryFactory;
 
     @Override
     public WordSet save(WordSet wordSet) {
@@ -439,81 +433,59 @@ public class WordSetService implements IWordSetService {
     @Transactional
     @Override
     public Page<WordSetReponseDTO> findAll(Map<String, String> params, Pageable pageable) {
-
-        QWordSet ws = QWordSet.wordSet;
-        QUser u = QUser.user;
-        QWordSetStat s = QWordSetStat.wordSetStat;
-
-        // --- build dynamic filter ---
-        BooleanBuilder builder = new BooleanBuilder();
+        Specification<WordSet> spec = Specification.where(null);
 
         // filter keyword
         String keyword = params.get("keyword");
-        if (keyword != null && !keyword.isEmpty()) {
-            builder.and(ws.title.lower().like("%" + keyword.toLowerCase() + "%"));
+        if (keyword != null && !keyword.isBlank()) {
+            spec = spec.and(WordSetSpec.hasKeyword(keyword));
         }
 
         // filter visibility
         String visibilityStr = params.get("visibility");
-        if (visibilityStr != null && !visibilityStr.isEmpty()) {
+        if (visibilityStr != null && !visibilityStr.isBlank()) {
             try {
                 VisibilityEnum visibilityEnum = VisibilityEnum.valueOf(visibilityStr.toUpperCase());
-                builder.and(ws.visibility.eq(visibilityEnum));
+                spec = spec.and(WordSetSpec.hasVisibility(visibilityEnum));
             } catch (IllegalArgumentException ignored) {
             }
         }
 
-        // --- build dynamic sort ---
-        OrderSpecifier<?> order = ws.createdAt.desc(); // default sort
-        String sort = params.get("sort");
-        if (sort != null && !sort.isEmpty()) {
-            String[] parts = sort.split(",");
-            String field = parts[0];
-            String dir = parts.length > 1 ? parts[1] : "desc";
+        // fetch join user and stat (avoid N+1)
+        spec = spec.and(WordSetSpec.fetchUserAndStat());
+
+        // dynamic sort
+        Sort sort = Sort.by(Sort.Direction.DESC, "createdAt");
+        String sortParam = params.get("sort");
+        if (sortParam != null && !sortParam.isBlank()) {
+            String[] parts = sortParam.split(",");
+            String field = parts[0].trim();
+            Sort.Direction dir = (parts.length > 1 && parts[1].trim().equalsIgnoreCase("asc"))
+                    ? Sort.Direction.ASC : Sort.Direction.DESC;
 
             switch (field.toLowerCase()) {
-                case "popularityscore":
-                    order = dir.equalsIgnoreCase("desc") ? s.popularityScore.desc() : s.popularityScore.asc();
-                    break;
-                case "createdat":
-                    order = dir.equalsIgnoreCase("desc") ? ws.createdAt.desc() : ws.createdAt.asc();
-                    break;
-                case "studycount":
-                    order = dir.equalsIgnoreCase("desc") ? s.studyCount.desc() : s.studyCount.asc();
-                    break;
-                case "viewcount":
-                    order = dir.equalsIgnoreCase("desc") ? s.viewCount.desc() : s.viewCount.asc();
-                    break;
+                case "popularityscore" -> sort = Sort.by(dir, "wordSetStat.popularityScore");
+                case "createdat" -> sort = Sort.by(dir, "createdAt");
+                case "studycount" -> sort = Sort.by(dir, "wordSetStat.studyCount");
+                case "viewcount" -> sort = Sort.by(dir, "wordSetStat.viewCount");
             }
         }
 
-        // --- query list ---
-        List<WordSetReponseDTO> list = queryFactory
-                .select(Projections.bean(
-                        WordSetReponseDTO.class,
-                        ws.id, ws.level, ws.title, ws.description, ws.thumbnail, ws.visibility,
-                        Projections.bean(UserResponseDTO.class, u.fullName, u.avatar).as("author"),
-                        Projections.bean(WordSetStatResDTO.class,
-                                s.popularityScore, s.ratingAvg, s.viewCount, s.wordCount).as("stat")))
-                .from(ws)
-                .leftJoin(ws.wordSetStat, s)
-                .leftJoin(ws.user, u)
-                .where(builder)
-                .orderBy(order)
-                .offset(pageable.getOffset())
-                .limit(pageable.getPageSize())
-                .fetch();
+        Pageable pageRequest = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), sort);
+        Page<WordSet> wordSetPage = this.wordSetRepository.findAll(spec, pageRequest);
 
-        // --- query total ---
-        long total = queryFactory
-                .select(ws.count())
-                .from(ws)
-                .leftJoin(ws.wordSetStat, s)
-                .leftJoin(ws.user, u)
-                .where(builder)
-                .fetchOne();
+        List<WordSetReponseDTO> list = wordSetPage.getContent().stream().map(ws -> {
+            WordSetReponseDTO dto = this.wordSetMapper.convertToWordSetReponseDTO(ws);
+            if (ws.getUser() != null) {
+                dto.setAuthor(this.userMapper.convertToUserResponseDTO(ws.getUser()));
+            }
+            if (ws.getWordSetStat() != null) {
+                dto.setStat(this.wordSetStatMapper.convertToResDTO(ws.getWordSetStat()));
+            }
+            return dto;
+        }).toList();
 
-        return new PageImpl<>(list, pageable, total);
+        return new PageImpl<>(list, pageable, wordSetPage.getTotalElements());
     }
 
     @Override

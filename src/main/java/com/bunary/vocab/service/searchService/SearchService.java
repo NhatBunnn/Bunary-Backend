@@ -11,20 +11,15 @@ import org.springframework.stereotype.Service;
 import com.bunary.vocab.dto.reponse.SearchResDTO;
 import com.bunary.vocab.dto.reponse.UserResponseDTO;
 import com.bunary.vocab.dto.reponse.WordSetReponseDTO;
-import com.bunary.vocab.model.QUser;
-import com.bunary.vocab.model.QWordSet;
 import com.bunary.vocab.service.user.IUserService;
 import com.bunary.vocab.service.wordSet.IWordSetService;
 import com.bunary.vocab.util.PageableUtil;
-import com.querydsl.core.types.Projections;
-import com.querydsl.jpa.impl.JPAQueryFactory;
 
 import lombok.AllArgsConstructor;
 
 @AllArgsConstructor
 @Service
 public class SearchService implements ISearchService {
-        private final JPAQueryFactory queryFactory;
         private final IUserService userService;
         private final IWordSetService wordSetService;
 

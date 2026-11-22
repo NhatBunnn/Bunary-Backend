@@ -6,74 +6,65 @@ import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import com.bunary.vocab.dto.reponse.RoleResDTO;
 import com.bunary.vocab.dto.reponse.UserResponseDTO;
-import com.bunary.vocab.model.QRole;
-import com.bunary.vocab.model.QUser;
 import com.bunary.vocab.model.User;
-import com.querydsl.core.BooleanBuilder;
-import com.querydsl.core.types.OrderSpecifier;
-import com.querydsl.jpa.impl.JPAQueryFactory;
+import com.bunary.vocab.repository.UserRepository;
+import com.bunary.vocab.service.specification.UserSpec;
 
+import jakarta.persistence.criteria.JoinType;
 import lombok.AllArgsConstructor;
 
 @Service
 @AllArgsConstructor
 public class UserAdminService implements IUserAdminService {
-    private final JPAQueryFactory queryFactory;
+    private final UserRepository userRepository;
 
     @Override
     public Page<UserResponseDTO> findAll(Map<String, String> params, Pageable pageable) {
-        QUser user = QUser.user;
-        QRole role = QRole.role;
-
         // 1. Build filter
-        BooleanBuilder builder = new BooleanBuilder();
-        builder.and(user.isEmailVerified.eq(true));
+        Specification<User> spec = (root, query, cb) -> cb.isTrue(root.get("isEmailVerified"));
 
         String keyword = params.get("keyword");
-        if (keyword != null && !keyword.isEmpty()) {
-            builder.and(user.fullName.lower().like("%" + keyword.toLowerCase() + "%"));
+        if (keyword != null && !keyword.isBlank()) {
+            spec = spec.and(UserSpec.keyword(keyword));
         }
 
-        // 2. Dynamic sort
-        OrderSpecifier<?> order = user.createdAt.desc();
-        String sort = params.get("sort");
-        if (sort != null && !sort.isEmpty()) {
-            String[] parts = sort.split(",");
-            String field = parts[0];
-            String dir = parts.length > 1 ? parts[1] : "desc";
+        // Fetch join roles (avoid N+1, only for data query)
+        spec = spec.and((root, query, cb) -> {
+            if (query.getResultType() != Long.class && query.getResultType() != long.class) {
+                root.fetch("roles", JoinType.LEFT);
+                query.distinct(true);
+            }
+            return cb.conjunction();
+        });
 
-            boolean asc = dir.equalsIgnoreCase("asc");
+        // 2. Dynamic sort
+        Sort sort = Sort.by(Sort.Direction.DESC, "createdAt");
+        String sortParam = params.get("sort");
+        if (sortParam != null && !sortParam.isBlank()) {
+            String[] parts = sortParam.split(",");
+            String field = parts[0].trim();
+            Sort.Direction dir = (parts.length > 1 && parts[1].trim().equalsIgnoreCase("asc"))
+                    ? Sort.Direction.ASC : Sort.Direction.DESC;
+
             switch (field.toLowerCase()) {
-                case "createdat" -> order = asc ? user.createdAt.asc() : user.createdAt.desc();
-                case "fullname" -> order = asc ? user.fullName.asc() : user.fullName.desc();
+                case "createdat" -> sort = Sort.by(dir, "createdAt");
+                case "fullname" -> sort = Sort.by(dir, "fullName");
             }
         }
 
-        // 3. Main query: fetch users with roles
-        List<User> users = queryFactory
-                .selectFrom(user)
-                .leftJoin(user.roles, role).fetchJoin()
-                .where(builder)
-                .orderBy(order)
-                .offset(pageable.getOffset())
-                .limit(pageable.getPageSize())
-                .distinct()
-                .fetch();
+        Pageable pageRequest = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), sort);
+        Page<User> userPage = this.userRepository.findAll(spec, pageRequest);
 
-        // 4. Count query (không join roles)
-        Long total = queryFactory
-                .select(user.countDistinct())
-                .from(user)
-                .where(builder)
-                .fetchOne();
-
-        // 5. Map to DTO
-        List<UserResponseDTO> dtos = users.stream()
+        // 3. Map to DTO
+        List<UserResponseDTO> dtos = userPage.getContent().stream()
                 .map(u -> {
                     UserResponseDTO dto = new UserResponseDTO();
                     dto.setAvatar(u.getAvatar());
@@ -86,7 +77,6 @@ public class UserAdminService implements IUserAdminService {
                 })
                 .toList();
 
-        return new PageImpl<>(dtos, pageable, total);
+        return new PageImpl<>(dtos, pageable, userPage.getTotalElements());
     }
-
 }

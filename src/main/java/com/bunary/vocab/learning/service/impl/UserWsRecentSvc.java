@@ -7,7 +7,10 @@ import java.util.UUID;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import com.bunary.vocab.code.ErrorCode;
@@ -15,20 +18,17 @@ import com.bunary.vocab.dto.reponse.WordSetReponseDTO;
 import com.bunary.vocab.exception.ApiException;
 import com.bunary.vocab.learning.dto.response.UserWsRecentResDTO;
 import com.bunary.vocab.learning.mapper.UserWsRecentMapper;
-import com.bunary.vocab.learning.model.QUserWordSetRecent;
 import com.bunary.vocab.learning.model.UserWordSetRecent;
 import com.bunary.vocab.learning.repository.UserWsRecentRepo;
 import com.bunary.vocab.learning.service.IUserWsRecentSvc;
 import com.bunary.vocab.mapper.WordSetMapper;
-import com.bunary.vocab.model.QWordSet;
 import com.bunary.vocab.model.User;
 import com.bunary.vocab.model.WordSet;
 import com.bunary.vocab.repository.WordSetRepository;
 import com.bunary.vocab.security.SecurityUtil;
-import com.querydsl.core.BooleanBuilder;
-import com.querydsl.core.types.OrderSpecifier;
-import com.querydsl.jpa.impl.JPAQueryFactory;
 
+import jakarta.persistence.criteria.Join;
+import jakarta.persistence.criteria.JoinType;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 
@@ -45,9 +45,6 @@ public class UserWsRecentSvc implements IUserWsRecentSvc {
 
     // Security
     private final SecurityUtil securityUtil;
-
-    // QueryDSL
-    private final JPAQueryFactory queryFactory;
 
     @Transactional
     @Override
@@ -82,63 +79,48 @@ public class UserWsRecentSvc implements IUserWsRecentSvc {
     public Page<UserWsRecentResDTO> findAllByCurrentUser(Map<String, String> params, Pageable pageable) {
         UUID currUserId = securityUtil.getCurrentUserId();
 
-        QWordSet q_WordSet = QWordSet.wordSet;
-        QUserWordSetRecent q_UserWordSetRecent = QUserWordSetRecent.userWordSetRecent;
+        Specification<UserWordSetRecent> spec = (root, query, cb) -> cb.equal(root.get("user").get("id"), currUserId);
 
-        /**
-         * Dynamic filter
-         */
-        BooleanBuilder builder = new BooleanBuilder();
-
-        // Filter keyword
         String keyword = params.get("keyword");
-        if (keyword != null && !keyword.isEmpty()) {
-            builder.and(q_WordSet.title.lower().like("%" + keyword.toLowerCase() + "%"));
+        if (keyword != null && !keyword.isBlank()) {
+            spec = spec.and((root, query, cb) -> {
+                Join<UserWordSetRecent, WordSet> wordSetJoin = root.join("wordSet", JoinType.LEFT);
+                return cb.like(cb.lower(wordSetJoin.get("title")), "%" + keyword.toLowerCase().trim() + "%");
+            });
         }
 
-        // Sort
-        OrderSpecifier<?> order = q_UserWordSetRecent.lastLearnedAt.desc();
-        String sort = params.get("sort");
-        if (sort != null && !sort.isEmpty()) {
-            String[] parts = sort.split(",");
-            String field = parts[0];
-            String dir = parts.length > 1 ? parts[1] : "desc";
+        spec = spec.and((root, query, cb) -> {
+            if (query.getResultType() != Long.class && query.getResultType() != long.class) {
+                root.fetch("wordSet", JoinType.LEFT);
+            }
+            return cb.conjunction();
+        });
 
-            boolean asc = dir.equalsIgnoreCase("asc");
+        Sort sort = Sort.by(Sort.Direction.DESC, "lastLearnedAt");
+        String sortParam = params.get("sort");
+        if (sortParam != null && !sortParam.isBlank()) {
+            String[] parts = sortParam.split(",");
+            String field = parts[0].trim();
+            Sort.Direction dir = (parts.length > 1 && parts[1].trim().equalsIgnoreCase("asc"))
+                    ? Sort.Direction.ASC
+                    : Sort.Direction.DESC;
 
-            switch (field.toLowerCase()) {
-                case "lastLearnedat" -> order = asc ? q_UserWordSetRecent.lastLearnedAt.asc()
-                        : q_UserWordSetRecent.lastLearnedAt.desc();
+            if ("lastlearnedat".equalsIgnoreCase(field)) {
+                sort = Sort.by(dir, "lastLearnedAt");
             }
         }
 
-        // Fetch data
-        List<UserWordSetRecent> userWordSetRecents = queryFactory
-                .select(q_UserWordSetRecent)
-                .from(q_UserWordSetRecent)
-                .leftJoin(q_UserWordSetRecent.wordSet, q_WordSet)
-                .where(builder.and(q_UserWordSetRecent.user.id.eq(currUserId)))
-                .orderBy(order)
-                .offset(pageable.getOffset())
-                .limit(pageable.getPageSize())
-                .fetch();
+        Pageable pageRequest = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), sort);
+        Page<UserWordSetRecent> pageResult = this.userWsRecentRepo.findAll(spec, pageRequest);
 
-        long total = queryFactory
-                .select(q_UserWordSetRecent.count())
-                .from(q_UserWordSetRecent)
-                .leftJoin(q_UserWordSetRecent.wordSet, q_WordSet)
-                .where(builder.and(q_UserWordSetRecent.user.id.eq(currUserId)))
-                .fetchOne();
-
-        // Convert to DTO
-        List<UserWsRecentResDTO> dtos = userWordSetRecents.stream().map((uwsr) -> {
+        List<UserWsRecentResDTO> dtos = pageResult.getContent().stream().map((uwsr) -> {
             UserWsRecentResDTO dto = this.userWsRecentMapper.toResponseDto(uwsr);
             WordSetReponseDTO wSetReponseDTO = this.wordSetMapper.convertToWordSetReponseDTO(uwsr.getWordSet());
             dto.setWordSet(wSetReponseDTO);
             return dto;
         }).toList();
 
-        return new PageImpl<>(dtos, pageable, total);
+        return new PageImpl<>(dtos, pageable, pageResult.getTotalElements());
     }
 
 }
