@@ -44,6 +44,7 @@ public class UserMapper {
         userDTO.setGender(user.getGender());
         userDTO.setUsername(user.getUsername());
         userDTO.setNickname(user.getNickname());
+        userDTO.setCrystalBalance(user.getCrystalBalance() != null ? user.getCrystalBalance() : 0L);
 
         return userDTO;
     }

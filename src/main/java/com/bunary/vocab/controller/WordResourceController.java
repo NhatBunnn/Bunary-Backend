@@ -33,4 +33,16 @@ public class WordResourceController {
                         .build());
     }
 
+    @GetMapping("/wordresources/get")
+    public ResponseEntity<?> getByWord(@RequestParam String word) {
+        WordResourceResDTO result = this.wordResourceService.getByWord(word);
+
+        return ResponseEntity.ok()
+                .body(SuccessReponseDTO.builder()
+                        .statusCode(200)
+                        .message("Successfully")
+                        .data(result)
+                        .build());
+    }
+
 }

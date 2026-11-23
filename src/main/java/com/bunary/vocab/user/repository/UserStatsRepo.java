@@ -11,5 +11,6 @@ import com.bunary.vocab.user.model.UserStats;
 @Repository
 public interface UserStatsRepo extends JpaRepository<UserStats, Long> {
     Optional<UserStats> findByUserId(UUID userId);
+    Optional<UserStats> findFirstByUserId(UUID userId);
 
 }

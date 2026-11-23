@@ -93,6 +93,10 @@ public class User {
 
     private String providerId;
 
+    @Builder.Default
+    @Column(name = "crystal_balance", nullable = false)
+    private Long crystalBalance = 0L;
+
     private Instant createdAt;
 
     private Instant updatedAt;

@@ -22,6 +22,10 @@ public class WordReponseDTO {
 
     private String meaning;
 
+    private String example;
+
+    private String exampleMeaning;
+
     private WordSetReponseDTO wordSet;
 
 }

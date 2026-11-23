@@ -6,4 +6,5 @@ import com.bunary.vocab.dto.reponse.WordResourceResDTO;
 
 public interface IWordResourceService {
     List<WordResourceResDTO> search(String keyword);
+    WordResourceResDTO getByWord(String word);
 }

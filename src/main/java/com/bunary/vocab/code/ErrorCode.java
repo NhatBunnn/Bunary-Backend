@@ -72,7 +72,11 @@ public enum ErrorCode {
     // Password
     PASSWORD_NOT_MATCH(400, "PASSWORD_NOT_MATCH", "Password confirmation does not match"),
     PASSWORD_TOO_SHORT(400, "PASSWORD_TOO_SHORT", "Password must be at least 6 characters"),
-    ACCOUNT_OAUTH_CANNOT_RESET(400, "ACCOUNT_OAUTH_CANNOT_RESET", "Google accounts cannot reset password this way");
+    ACCOUNT_OAUTH_CANNOT_RESET(400, "ACCOUNT_OAUTH_CANNOT_RESET", "Google accounts cannot reset password this way"),
+
+    // AI & Quota
+    AI_USAGE_EXHAUSTED(429, "AI_USAGE_EXHAUSTED", "Bạn đã hết lượt sử dụng AI hôm nay. Hãy nâng cấp thêm AI Credits!"),
+    INSUFFICIENT_CRYSTAL(400, "INSUFFICIENT_CRYSTAL", "Bạn không đủ Tinh thể để mua gói Credit này!");
 
     private final int code;
     private final String errorCode;

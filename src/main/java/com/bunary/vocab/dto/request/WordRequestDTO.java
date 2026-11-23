@@ -24,6 +24,10 @@ public class WordRequestDTO {
 
     private String meaning;
 
+    private String example;
+
+    private String exampleMeaning;
+
     private WordSet wordSet;
 
 }

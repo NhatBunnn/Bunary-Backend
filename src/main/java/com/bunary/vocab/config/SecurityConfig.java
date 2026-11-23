@@ -86,7 +86,11 @@ public class SecurityConfig {
                                 "/api/v1/auth/refresh-Token",
                                 "/ws/**",
                                 "/resources/**",
-                                "/images/**")
+                                "/images/**",
+                                "/api/v1/crystal/packages",
+                                "/api/payments/packages",
+                                "/api/payments/vnpay/**",
+                                "/api/v1/payments/vnpay/return")
                         .permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth2 -> oauth2
@@ -100,7 +104,7 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOrigins(List.of(frontendUrl));
-        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE"));
+        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
         configuration.setAllowedHeaders(List.of("*")); // Cho phép tất cả header
         configuration.setAllowCredentials(true);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

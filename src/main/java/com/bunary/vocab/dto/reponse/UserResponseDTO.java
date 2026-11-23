@@ -37,6 +37,8 @@ public class UserResponseDTO {
 
     private ProfileResDTO profile;
 
+    private Long crystalBalance;
+
     private FriendshipStatusEnum friendshipStatus;
 
     private Set<RoleResDTO> roles = new HashSet<>();

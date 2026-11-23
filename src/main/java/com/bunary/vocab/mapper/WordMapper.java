@@ -24,6 +24,10 @@ public class WordMapper {
             word.setIpa(wordDTO.getIpa());
         if (wordDTO.getMeaning() != null)
             word.setMeaning(wordDTO.getMeaning());
+        if (wordDTO.getExample() != null)
+            word.setExample(wordDTO.getExample());
+        if (wordDTO.getExampleMeaning() != null)
+            word.setExampleMeaning(wordDTO.getExampleMeaning());
         if (wordDTO.getPartOfSpeech() != null)
             word.setPartOfSpeech(wordDTO.getPartOfSpeech());
         if (wordDTO.getTerm() != null)
@@ -42,6 +46,8 @@ public class WordMapper {
         wordDTO.setPartOfSpeech(word.getPartOfSpeech());
         wordDTO.setTerm(word.getTerm());
         wordDTO.setThumbnail(word.getThumbnail());
+        wordDTO.setExample(word.getExample());
+        wordDTO.setExampleMeaning(word.getExampleMeaning());
 
         return wordDTO;
     }
@@ -75,6 +81,8 @@ public class WordMapper {
             wordReponseDTO.setMeaning(w.getMeaning());
             wordReponseDTO.setPartOfSpeech(w.getPartOfSpeech());
             wordReponseDTO.setThumbnail(w.getThumbnail());
+            wordReponseDTO.setExample(w.getExample());
+            wordReponseDTO.setExampleMeaning(w.getExampleMeaning());
 
             return wordReponseDTO;
         }).toList();

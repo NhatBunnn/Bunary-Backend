@@ -32,4 +32,9 @@ build/
 ### VS Code ###
 .vscode/
 src/main/resources/static/images/
-.env 
+.env
+
+### Uploads ###
+uploads/images/word_images/
+uploads/
+

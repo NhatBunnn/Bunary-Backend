@@ -56,6 +56,7 @@ public class GlobalExceptionHandler {
         FailureResponseDTO response = new FailureResponseDTO();
         response.setStatusCode(500);
         response.setErrorCode("INTERNAL_ERROR");
+        response.setMessage(ex.getMessage() != null ? ex.getMessage() : "Lỗi xử lý máy chủ nội bộ");
         return ResponseEntity.status(500).body(response);
     }
 

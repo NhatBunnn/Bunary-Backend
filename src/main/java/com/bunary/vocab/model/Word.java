@@ -36,6 +36,12 @@ public class Word {
 
     private String meaning;
 
+    @Column(columnDefinition = "TEXT")
+    private String example;
+
+    @Column(columnDefinition = "TEXT")
+    private String exampleMeaning;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "word_set_id")
     private WordSet wordSet;

@@ -6,7 +6,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
-@Table(name = "WordResources")
+@Table(name = "word_resources")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -20,18 +20,25 @@ public class WordResource {
     @Column(nullable = false, unique = true)
     private String word;
 
-    @Column(columnDefinition = "TEXT")
-    private String meaning;
+    private String ipa;
 
-    @Column(name = "thumbnail", length = 1000)
-    private String thumbnail;
-
-    private String term;
+    @Column(length = 500)
+    private String audio;
 
     private String partOfSpeech;
 
+    @Column(columnDefinition = "TEXT")
+    private String definition;
+
+    @Column(columnDefinition = "TEXT", nullable = false)
+    private String meaning;
+
+    @Builder.Default
     private LocalDateTime createdAt = LocalDateTime.now();
 
     @OneToMany(mappedBy = "wordResource", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<WordResourceImg> wordResourceImgs;
+
+    @OneToMany(mappedBy = "wordResource", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<WordResourceExample> wordResourceExamples;
 }

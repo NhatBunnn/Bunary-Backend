@@ -13,17 +13,19 @@ import lombok.AllArgsConstructor;
 public class TermMapper implements IMapper<WordResource, TermReqDTO, WordResourceResDTO> {
     @Override
     public WordResource convertToEntity(TermReqDTO dto) {
-        // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'convertToEntity'");
     }
 
     @Override
     public WordResourceResDTO convertToResDTO(WordResource entity) {
-
         return WordResourceResDTO.builder()
                 .id(entity.getId())
                 .word(entity.getWord())
+                .ipa(entity.getIpa())
+                .audio(entity.getAudio())
+                .partOfSpeech(entity.getPartOfSpeech())
+                .definition(entity.getDefinition())
+                .meaning(entity.getMeaning())
                 .build();
     }
-
 }

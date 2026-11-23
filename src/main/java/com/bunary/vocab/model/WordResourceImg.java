@@ -5,7 +5,7 @@ import lombok.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "WordResourceImgs")
+@Table(name = "word_resource_imgs")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -17,14 +17,20 @@ public class WordResourceImg {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "WordResource_id", nullable = false)
+    @JoinColumn(name = "word_resource_id", nullable = false)
     private WordResource wordResource;
 
+    @Builder.Default
     @Column(nullable = false)
-    private String mediaType;
+    private String mediaType = "IMAGE";
 
     @Column(nullable = false, length = 500)
     private String url;
 
+    @Builder.Default
+    @Column(name = "is_primary")
+    private Boolean isPrimary = false;
+
+    @Builder.Default
     private LocalDateTime createdAt = LocalDateTime.now();
 }
