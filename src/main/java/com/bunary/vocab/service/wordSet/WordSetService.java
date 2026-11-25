@@ -124,6 +124,8 @@ public class WordSetService implements IWordSetService {
             if (file != null) {
                 String src = this.cloudinaryService.uploadFile(file);
                 wordSet.setThumbnail(src);
+            } else if (wordSetDTO.getThumbnail() != null && !wordSetDTO.getThumbnail().isEmpty()) {
+                wordSet.setThumbnail(wordSetDTO.getThumbnail());
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -243,6 +245,8 @@ public class WordSetService implements IWordSetService {
             if (file != null) {
                 String src = this.cloudinaryService.uploadFile(file);
                 wordSet.setThumbnail(src);
+            } else if (wordSetDTO.getThumbnail() != null && !wordSetDTO.getThumbnail().isEmpty()) {
+                wordSet.setThumbnail(wordSetDTO.getThumbnail());
             }
         } catch (Exception e) {
             e.printStackTrace();

@@ -15,5 +15,7 @@ import lombok.Setter;
 @AllArgsConstructor
 public class SuggestWordsResDTO {
     private List<AutoFillWordDTO> words;
+    private String description;
+    private String suggestedThumbnail;
     private AiUsageResDTO usage;
 }

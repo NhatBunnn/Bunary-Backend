@@ -14,6 +14,7 @@ import com.bunary.vocab.ai.dto.request.SuggestWordsReqDTO;
 import com.bunary.vocab.ai.dto.response.AiUsageResDTO;
 import com.bunary.vocab.ai.dto.response.AutoFillResDTO;
 import com.bunary.vocab.ai.dto.response.AutoFillWordDTO;
+import com.bunary.vocab.ai.dto.response.GeminiSuggestResult;
 import com.bunary.vocab.ai.dto.response.SuggestWordsResDTO;
 import com.bunary.vocab.ai.model.UserAiUsage;
 import com.bunary.vocab.ai.repository.UserAiUsageRepo;
@@ -192,8 +193,10 @@ public class AiUsageService implements IAiUsageService {
         }
         userAiUsageRepo.save(usage);
 
-        // Gọi Gemini AI để sinh danh sách từ vựng
-        List<AutoFillWordDTO> aiWords = geminiService.suggestVocabulary(topic, req.getLevel(), req.getCount());
+        // Gọi Gemini AI để sinh danh sách từ vựng và mô tả
+        GeminiSuggestResult geminiResult = geminiService.suggestVocabulary(topic, req.getLevel(), req.getCount());
+        List<AutoFillWordDTO> aiWords = geminiResult.getWords() != null ? geminiResult.getWords() : new ArrayList<>();
+        String description = geminiResult.getDescription();
 
         // Đối chiếu từng từ với Database word_resources để lấy nghĩa, ipa và hình ảnh
         // đầy đủ nhất
@@ -202,8 +205,37 @@ public class AiUsageService implements IAiUsageService {
             enrichedWords.add(lookupWord(aiWord.getTerm(), aiWord));
         }
 
+        // Chọn 1 từ phù hợp/gần nhất với tiêu đề hoặc có ảnh trong word_resources để
+        // làm ảnh bìa bộ từ
+        String suggestedThumbnail = "";
+        String topicLower = topic != null ? topic.toLowerCase().trim() : "";
+
+        // Ưu tiên 1: từ có term xuất hiện trong topic hoặc title mà có ảnh
+        for (AutoFillWordDTO w : enrichedWords) {
+            if (w.getThumbnail() != null && !w.getThumbnail().trim().isEmpty()) {
+                String termLower = w.getTerm() != null ? w.getTerm().toLowerCase().trim() : "";
+                if (!termLower.isEmpty() && (topicLower.contains(termLower) || termLower.contains(topicLower))) {
+                    suggestedThumbnail = w.getThumbnail();
+                    break;
+                }
+            }
+        }
+
+        // Ưu tiên 2: nếu chưa có, lấy từ đầu tiên trong danh sách gợi ý có ảnh từ
+        // word_resources
+        if (suggestedThumbnail.isEmpty()) {
+            for (AutoFillWordDTO w : enrichedWords) {
+                if (w.getThumbnail() != null && !w.getThumbnail().trim().isEmpty()) {
+                    suggestedThumbnail = w.getThumbnail();
+                    break;
+                }
+            }
+        }
+
         return SuggestWordsResDTO.builder()
                 .words(enrichedWords)
+                .description(description)
+                .suggestedThumbnail(suggestedThumbnail)
                 .usage(buildUsageResponse(usage, userId))
                 .build();
     }
