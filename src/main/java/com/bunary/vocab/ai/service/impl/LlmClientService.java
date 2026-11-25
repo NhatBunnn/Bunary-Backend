@@ -1,0 +1,175 @@
+package com.bunary.vocab.ai.service.impl;
+
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+/**
+ * Client dùng chung cho toàn hệ thống để gọi AI tạo văn bản/JSON:
+ * Tự động thử lần lượt các model Gemini và tự động fallback sang Groq AI khi Gemini quá tải (503/429/timeout).
+ */
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class LlmClientService {
+
+    private final ObjectMapper objectMapper;
+
+    @Value("${gemini.api.key:}")
+    private String geminiApiKey;
+
+    @Value("${groq.api.key:}")
+    private String groqApiKey;
+
+    private final HttpClient httpClient = HttpClient.newBuilder()
+            .connectTimeout(Duration.ofSeconds(10))
+            .build();
+
+    private static final List<String> GEMINI_MODELS = List.of(
+            "gemini-3.5-flash-lite",
+            "gemini-3.5-flash",
+            "gemini-flash-lite-latest"
+    );
+
+    private static final List<String> GROQ_MODELS = List.of(
+            "qwen/qwen3.8-27b",
+            "openai/gpt-oss-20b"
+    );
+
+    /**
+     * Gọi AI sinh kết quả dạng JSON chuẩn (Gemini -> Fallback Groq).
+     */
+    public String generateJson(String systemPrompt, String userPrompt, double temperature, int maxTokens) {
+        String combinedPrompt = (systemPrompt != null && !systemPrompt.isBlank())
+                ? systemPrompt + "\n\n" + userPrompt
+                : userPrompt;
+
+        int lastStatus = 0;
+
+        // 1. Thử lần lượt các model Gemini
+        if (geminiApiKey != null && !geminiApiKey.isBlank()) {
+            for (String model : GEMINI_MODELS) {
+                try {
+                    Map<String, Object> payload = Map.of(
+                            "contents", List.of(Map.of("parts", List.of(Map.of("text", combinedPrompt)))),
+                            "generationConfig", Map.of(
+                                    "temperature", temperature,
+                                    "responseMimeType", "application/json"
+                            )
+                    );
+
+                    String endpoint = String.format(
+                            "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent?key=%s",
+                            model, geminiApiKey.trim()
+                    );
+
+                    HttpRequest request = HttpRequest.newBuilder()
+                            .uri(URI.create(endpoint))
+                            .timeout(Duration.ofSeconds(12))
+                            .header("Content-Type", "application/json")
+                            .POST(HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(payload)))
+                            .build();
+
+                    HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+                    lastStatus = response.statusCode();
+
+                    if (lastStatus >= 200 && lastStatus < 300) {
+                        JsonNode root = objectMapper.readTree(response.body());
+                        String text = root.path("candidates").path(0).path("content").path("parts").path(0).path("text").asText("");
+                        if (!text.isBlank()) {
+                            log.info("LLM success via Gemini [{}]", model);
+                            return stripMarkdownFences(text);
+                        }
+                    } else {
+                        log.warn("Gemini [{}] returned HTTP {}: {}", model, lastStatus, response.body());
+                    }
+                } catch (Exception e) {
+                    log.warn("Gemini [{}] exception: {}", model, e.getMessage());
+                }
+            }
+        }
+
+        // 2. Fallback sang Groq AI nếu Gemini quá tải / lỗi
+        if (groqApiKey != null && !groqApiKey.isBlank()) {
+            log.info("Gemini unavailable (HTTP {}), falling back to Groq AI...", lastStatus);
+            String groqSystem = (systemPrompt != null && !systemPrompt.isBlank())
+                    ? systemPrompt
+                    : "You are a helpful assistant that outputs ONLY valid JSON.";
+
+            for (String model : GROQ_MODELS) {
+                try {
+                    Map<String, Object> payload = Map.of(
+                            "model", model,
+                            "messages", List.of(
+                                    Map.of("role", "system", "content", groqSystem),
+                                    Map.of("role", "user", "content", userPrompt)
+                            ),
+                            "response_format", Map.of("type", "json_object"),
+                            "temperature", temperature,
+                            "max_tokens", maxTokens
+                    );
+
+                    HttpRequest request = HttpRequest.newBuilder()
+                            .uri(URI.create("https://api.groq.com/openai/v1/chat/completions"))
+                            .timeout(Duration.ofSeconds(25))
+                            .header("Authorization", "Bearer " + groqApiKey.trim())
+                            .header("Content-Type", "application/json")
+                            .POST(HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(payload)))
+                            .build();
+
+                    HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+                    lastStatus = response.statusCode();
+
+                    if (lastStatus >= 200 && lastStatus < 300) {
+                        JsonNode root = objectMapper.readTree(response.body());
+                        String text = root.path("choices").path(0).path("message").path("content").asText("");
+                        if (!text.isBlank()) {
+                            log.info("LLM success via Groq fallback [{}]", model);
+                            return stripMarkdownFences(text);
+                        }
+                    } else {
+                        log.warn("Groq [{}] returned HTTP {}: {}", model, lastStatus, response.body());
+                    }
+                } catch (Exception e) {
+                    log.warn("Groq [{}] exception: {}", model, e.getMessage());
+                }
+            }
+        }
+
+        throw new RuntimeException("AI hiện đang quá tải hoặc không phản hồi (HTTP " + lastStatus + "). Vui lòng thử lại sau giây lát!");
+    }
+
+    public String stripMarkdownFences(String raw) {
+        if (raw == null) return "{}";
+        String trimmed = raw.trim();
+        if (trimmed.startsWith("```")) {
+            int firstNewline = trimmed.indexOf('\n');
+            if (firstNewline != -1) {
+                trimmed = trimmed.substring(firstNewline + 1);
+            }
+            if (trimmed.endsWith("```")) {
+                trimmed = trimmed.substring(0, trimmed.length() - 3);
+            }
+            trimmed = trimmed.trim();
+        }
+        int start = trimmed.indexOf('{');
+        int end = trimmed.lastIndexOf('}');
+        if (start >= 0 && end > start) {
+            return trimmed.substring(start, end + 1);
+        }
+        return trimmed;
+    }
+}

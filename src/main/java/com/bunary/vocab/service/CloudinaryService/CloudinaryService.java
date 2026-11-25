@@ -29,6 +29,18 @@ public class CloudinaryService {
         }
     }
 
+    public String uploadBytes(byte[] bytes, String folder) {
+        try {
+            Map uploadResult = cloudinary.uploader().upload(
+                    bytes,
+                    ObjectUtils.asMap("folder", folder, "resource_type", "image")
+            );
+            return uploadResult.get("secure_url").toString();
+        } catch (IOException e) {
+            throw new ApiException(ErrorCode.UPLOAD_FAILED);
+        }
+    }
+
     public List<String> uploadFiles(List<MultipartFile> files) {
         return files.stream()
                 .map((file) -> this.uploadFile(file))
