@@ -33,11 +33,11 @@ public class GeminiService {
             .connectTimeout(Duration.ofSeconds(15))
             .build();
 
-    // Models in priority order (Google AI Studio Gemini models)
+    // Models in priority order (Google AI Studio currently active models)
     private static final String[] CANDIDATE_MODELS = {
-            "gemini-2.0-flash",
-            "gemini-1.5-flash",
-            "gemini-1.5-flash-8b"
+            "gemini-3.5-flash",
+            "gemini-3.5-flash-lite",
+            "gemini-3.8-flash"
     };
 
     /**
