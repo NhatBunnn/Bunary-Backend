@@ -1,5 +1,7 @@
 package com.bunary.vocab.learning.dto.request;
 
+import java.util.UUID;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -12,6 +14,11 @@ import lombok.Setter;
 @AllArgsConstructor
 @Builder
 public class RoadmapUpdateReqDTO {
+
+    /**
+     * Phiên học 1 lần do Server cấp (dùng để chống replay & tua nhanh cho Trạm 1 & 2)
+     */
+    private UUID sessionId;
 
     /**
      * Trạm muốn cập nhật (1: Flashcard, 2: Trắc nghiệm, 3: Thử thách, 4: Mastered)

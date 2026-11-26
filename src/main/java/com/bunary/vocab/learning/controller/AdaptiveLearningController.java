@@ -19,10 +19,14 @@ import com.bunary.vocab.dto.SuccessReponseDTO;
 import com.bunary.vocab.learning.dto.request.GenerateStoryReqDTO;
 import com.bunary.vocab.learning.dto.request.RoadmapUpdateReqDTO;
 import com.bunary.vocab.learning.dto.request.Sm2ReviewReqDTO;
+import com.bunary.vocab.learning.dto.request.StartLearningSessionReqDTO;
+import com.bunary.vocab.learning.dto.request.SubmitStage3ReqDTO;
 import com.bunary.vocab.learning.dto.response.AiStoryResDTO;
 import com.bunary.vocab.learning.dto.response.LeaderboardItemResDTO;
 import com.bunary.vocab.learning.dto.response.MemoryDiagnosticResDTO;
-import com.bunary.vocab.learning.dto.response.UserRoadmapProgressResDTO;
+import com.bunary.vocab.learning.dto.response.StartLearningSessionResDTO;
+import com.bunary.vocab.learning.dto.response.SubmitStage3ResDTO;
+import com.bunary.vocab.learning.dto.response.UserWordSetRoadmapProgressResDTO;
 import com.bunary.vocab.learning.dto.response.UserWordProgressResDTO;
 import com.bunary.vocab.learning.service.IAdaptiveLearningSvc;
 import com.bunary.vocab.security.SecurityUtil;
@@ -35,61 +39,90 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class AdaptiveLearningController {
 
-    private final IAdaptiveLearningSvc adaptiveLearningSvc;
-    private final IAiQueueService aiQueueService;
-    private final SecurityUtil securityUtil;
+        private final IAdaptiveLearningSvc adaptiveLearningSvc;
+        private final IAiQueueService aiQueueService;
+        private final SecurityUtil securityUtil;
+
+        /**
+         * Lấy dữ liệu phân tích chẩn đoán trí nhớ 3 màu (X-quang) của bộ từ vựng
+         */
+        @GetMapping("/wordsets/{wordSetId}/diagnostics")
+        public ResponseEntity<SuccessReponseDTO> getMemoryDiagnostics(@PathVariable Long wordSetId) {
+                MemoryDiagnosticResDTO diagnostic = adaptiveLearningSvc.getMemoryDiagnostics(wordSetId);
+                return ResponseEntity.ok(SuccessReponseDTO.builder()
+                                .statusCode(200)
+                                .message("Lấy chẩn đoán trí nhớ thành công")
+                                .data(diagnostic)
+                                .build());
+        }
+
+        /**
+         * Nộp kết quả ôn tập từ vựng & tính toán thuật toán SuperMemo-2 (SM-2)
+         */
+        @PostMapping("/wordsets/{wordSetId}/review-word")
+        public ResponseEntity<SuccessReponseDTO> submitWordReview(
+                        @PathVariable Long wordSetId,
+                        @Valid @RequestBody Sm2ReviewReqDTO req) {
+                UserWordProgressResDTO result = adaptiveLearningSvc.submitWordReview(wordSetId, req);
+                return ResponseEntity.ok(SuccessReponseDTO.builder()
+                                .statusCode(200)
+                                .message("Cập nhật tiến trình SM-2 thành công")
+                                .data(result)
+                                .build());
+        }
+
+        /**
+         * Lấy danh sách từ vựng đến hạn cần ôn tập hôm nay chống quên
+         */
+        @GetMapping("/wordsets/{wordSetId}/due-words")
+        public ResponseEntity<SuccessReponseDTO> getWordsDueForReview(@PathVariable Long wordSetId) {
+                List<UserWordProgressResDTO> dueWords = adaptiveLearningSvc.getWordsDueForReview(wordSetId);
+                return ResponseEntity.ok(SuccessReponseDTO.builder()
+                                .statusCode(200)
+                                .message("Lấy danh sách từ cần ôn tập thành công")
+                                .data(dueWords)
+                                .build());
+        }
+
+        /**
+         * Lấy trạng thái tiến trình Lộ trình 3 Chặng của người học
+         */
+        @GetMapping("/wordsets/{wordSetId}/roadmap")
+        public ResponseEntity<SuccessReponseDTO> getRoadmapProgress(@PathVariable Long wordSetId) {
+                UserWordSetRoadmapProgressResDTO roadmap = adaptiveLearningSvc.getRoadmapProgress(wordSetId);
+                return ResponseEntity.ok(SuccessReponseDTO.builder()
+                                .statusCode(200)
+                                .message("Lấy tiến trình lộ trình thành công")
+                                .data(roadmap)
+                                .build());
+        }
 
     /**
-     * Lấy dữ liệu phân tích chẩn đoán trí nhớ 3 màu (X-quang) của bộ từ vựng
+     * Khởi tạo phiên học 1 lần (chống replay/tua nhanh; tự random đề cho Trạm 3)
      */
-    @GetMapping("/wordsets/{wordSetId}/diagnostics")
-    public ResponseEntity<SuccessReponseDTO> getMemoryDiagnostics(@PathVariable Long wordSetId) {
-        MemoryDiagnosticResDTO diagnostic = adaptiveLearningSvc.getMemoryDiagnostics(wordSetId);
+    @PostMapping("/sessions/start")
+    public ResponseEntity<SuccessReponseDTO> startLearningSession(
+            @Valid @RequestBody StartLearningSessionReqDTO req) {
+        StartLearningSessionResDTO res = adaptiveLearningSvc.startLearningSession(req);
         return ResponseEntity.ok(SuccessReponseDTO.builder()
                 .statusCode(200)
-                .message("Lấy chẩn đoán trí nhớ thành công")
-                .data(diagnostic)
+                .message("Khởi tạo phiên học thành công")
+                .data(res)
                 .build());
     }
 
     /**
-     * Nộp kết quả ôn tập từ vựng & tính toán thuật toán SuperMemo-2 (SM-2)
+     * Nộp bài Trạm 3 để Backend tự chấm điểm, tự tính thời gian & cập nhật lộ trình
      */
-    @PostMapping("/wordsets/{wordSetId}/review-word")
-    public ResponseEntity<SuccessReponseDTO> submitWordReview(
+    @PostMapping("/wordsets/{wordSetId}/stage3/submit")
+    public ResponseEntity<SuccessReponseDTO> submitStage3Test(
             @PathVariable Long wordSetId,
-            @Valid @RequestBody Sm2ReviewReqDTO req) {
-        UserWordProgressResDTO result = adaptiveLearningSvc.submitWordReview(wordSetId, req);
+            @Valid @RequestBody SubmitStage3ReqDTO req) {
+        SubmitStage3ResDTO res = adaptiveLearningSvc.submitStage3Test(wordSetId, req);
         return ResponseEntity.ok(SuccessReponseDTO.builder()
                 .statusCode(200)
-                .message("Cập nhật tiến trình SM-2 thành công")
-                .data(result)
-                .build());
-    }
-
-    /**
-     * Lấy danh sách từ vựng đến hạn cần ôn tập hôm nay chống quên
-     */
-    @GetMapping("/wordsets/{wordSetId}/due-words")
-    public ResponseEntity<SuccessReponseDTO> getWordsDueForReview(@PathVariable Long wordSetId) {
-        List<UserWordProgressResDTO> dueWords = adaptiveLearningSvc.getWordsDueForReview(wordSetId);
-        return ResponseEntity.ok(SuccessReponseDTO.builder()
-                .statusCode(200)
-                .message("Lấy danh sách từ cần ôn tập thành công")
-                .data(dueWords)
-                .build());
-    }
-
-    /**
-     * Lấy trạng thái tiến trình Lộ trình 3 Chặng của người học
-     */
-    @GetMapping("/wordsets/{wordSetId}/roadmap")
-    public ResponseEntity<SuccessReponseDTO> getRoadmapProgress(@PathVariable Long wordSetId) {
-        UserRoadmapProgressResDTO roadmap = adaptiveLearningSvc.getRoadmapProgress(wordSetId);
-        return ResponseEntity.ok(SuccessReponseDTO.builder()
-                .statusCode(200)
-                .message("Lấy tiến trình lộ trình thành công")
-                .data(roadmap)
+                .message("Chấm điểm bài thi thành công")
+                .data(res)
                 .build());
     }
 
@@ -100,7 +133,7 @@ public class AdaptiveLearningController {
     public ResponseEntity<SuccessReponseDTO> updateRoadmapProgress(
             @PathVariable Long wordSetId,
             @RequestBody RoadmapUpdateReqDTO req) {
-        UserRoadmapProgressResDTO updated = adaptiveLearningSvc.updateRoadmapProgress(wordSetId, req);
+        UserWordSetRoadmapProgressResDTO updated = adaptiveLearningSvc.updateRoadmapProgress(wordSetId, req);
         return ResponseEntity.ok(SuccessReponseDTO.builder()
                 .statusCode(200)
                 .message("Cập nhật lộ trình học thành công")
@@ -108,47 +141,48 @@ public class AdaptiveLearningController {
                 .build());
     }
 
-    /**
-     * Lấy Bảng Vàng Cao Thủ (Top 5 Leaderboard) của bộ từ vựng
-     */
-    @GetMapping("/wordsets/{wordSetId}/leaderboard")
-    public ResponseEntity<SuccessReponseDTO> getLeaderboard(@PathVariable Long wordSetId) {
-        List<LeaderboardItemResDTO> leaderboard = adaptiveLearningSvc.getLeaderboard(wordSetId);
-        return ResponseEntity.ok(SuccessReponseDTO.builder()
-                .statusCode(200)
-                .message("Lấy bảng xếp hạng thành công")
-                .data(leaderboard)
-                .build());
-    }
+        /**
+         * Lấy Bảng Vàng Cao Thủ (Top 5 Leaderboard) của bộ từ vựng
+         */
+        @GetMapping("/wordsets/{wordSetId}/leaderboard")
+        public ResponseEntity<SuccessReponseDTO> getLeaderboard(@PathVariable Long wordSetId) {
+                List<LeaderboardItemResDTO> leaderboard = adaptiveLearningSvc.getLeaderboard(wordSetId);
+                return ResponseEntity.ok(SuccessReponseDTO.builder()
+                                .statusCode(200)
+                                .message("Lấy bảng xếp hạng thành công")
+                                .data(leaderboard)
+                                .build());
+        }
 
-    /**
-     * Lấy truyện AI Storyteller đã cache của bộ từ vựng
-     */
-    @GetMapping("/wordsets/{wordSetId}/story")
-    public ResponseEntity<SuccessReponseDTO> getAiStory(@PathVariable Long wordSetId) {
-        AiStoryResDTO story = adaptiveLearningSvc.getStory(wordSetId);
-        return ResponseEntity.ok(SuccessReponseDTO.builder()
-                .statusCode(200)
-                .message("Lấy truyện AI thành công")
-                .data(story)
-                .build());
-    }
+        /**
+         * Lấy truyện AI Storyteller đã cache của bộ từ vựng
+         */
+        @GetMapping("/wordsets/{wordSetId}/story")
+        public ResponseEntity<SuccessReponseDTO> getAiStory(@PathVariable Long wordSetId) {
+                AiStoryResDTO story = adaptiveLearningSvc.getStory(wordSetId);
+                return ResponseEntity.ok(SuccessReponseDTO.builder()
+                                .statusCode(200)
+                                .message("Lấy truyện AI thành công")
+                                .data(story)
+                                .build());
+        }
 
-    /**
-     * Sinh mới truyện tranh 9 cảnh + ảnh lưới 3x3 bằng Cloudflare Workers AI (Kimi K2.7 + FLUX.2)
-     */
-    @PostMapping("/wordsets/{wordSetId}/story/generate")
-    public ResponseEntity<SuccessReponseDTO> generateAiStory(
-            @PathVariable Long wordSetId,
-            @RequestBody(required = false) GenerateStoryReqDTO req) {
-        AiQueueTicketResponse ticket = aiQueueService.enqueue(
-                securityUtil.getCurrentUserId(),
-                AiTicketType.AI_STORY,
-                AiStoryQueuePayload.builder().wordSetId(wordSetId).req(req).build());
-        return ResponseEntity.accepted().body(SuccessReponseDTO.builder()
-                .statusCode(202)
-                .message("Đã đưa yêu cầu tạo truyện tranh AI vào hàng đợi")
-                .data(ticket)
-                .build());
-    }
+        /**
+         * Sinh mới truyện tranh 9 cảnh + ảnh lưới 3x3 bằng Cloudflare Workers AI (Kimi
+         * K2.7 + FLUX.2)
+         */
+        @PostMapping("/wordsets/{wordSetId}/story/generate")
+        public ResponseEntity<SuccessReponseDTO> generateAiStory(
+                        @PathVariable Long wordSetId,
+                        @RequestBody(required = false) GenerateStoryReqDTO req) {
+                AiQueueTicketResponse ticket = aiQueueService.enqueue(
+                                securityUtil.getCurrentUserId(),
+                                AiTicketType.AI_STORY,
+                                AiStoryQueuePayload.builder().wordSetId(wordSetId).req(req).build());
+                return ResponseEntity.accepted().body(SuccessReponseDTO.builder()
+                                .statusCode(202)
+                                .message("Đã đưa yêu cầu tạo truyện tranh AI vào hàng đợi")
+                                .data(ticket)
+                                .build());
+        }
 }

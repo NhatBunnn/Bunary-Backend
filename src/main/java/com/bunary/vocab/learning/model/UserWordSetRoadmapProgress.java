@@ -33,17 +33,13 @@ import lombok.Setter;
 @AllArgsConstructor
 @Builder
 @Entity
-@Table(
-    name = "user_roadmap_progress",
-    uniqueConstraints = {
-        @UniqueConstraint(name = "uk_user_wordset", columnNames = {"user_id", "wordset_id"})
-    },
-    indexes = {
+@Table(name = "user_wordset_roadmap_progress", uniqueConstraints = {
+        @UniqueConstraint(name = "uk_user_wordset", columnNames = { "user_id", "wordset_id" })
+}, indexes = {
         @Index(name = "idx_stage3_leaderboard", columnList = "wordset_id, stage3_highest_score, stage3_duration_seconds"),
         @Index(name = "idx_user_wordset_step", columnList = "user_id, wordset_id, current_step")
-    }
-)
-public class UserRoadmapProgress {
+})
+public class UserWordSetRoadmapProgress {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -58,7 +54,8 @@ public class UserRoadmapProgress {
     private WordSet wordSet;
 
     /**
-     * Vị trí trạm hiện tại người học đang mở (1: Trạm 1, 2: Trạm 2, 3: Trạm 3, 4: Mastered)
+     * Vị trí trạm hiện tại người học đang mở (1: Trạm 1, 2: Trạm 2, 3: Trạm 3, 4:
+     * Mastered)
      */
     @Builder.Default
     @Column(name = "current_step", nullable = false)
@@ -86,7 +83,8 @@ public class UserRoadmapProgress {
     private Integer stage3HighestScore = 0;
 
     /**
-     * Thời gian hoàn thành Trạm 3 (tính bằng giây, dùng để xếp hạng Leaderboard Top 5)
+     * Thời gian hoàn thành Trạm 3 (tính bằng giây, dùng để xếp hạng Leaderboard Top
+     * 5)
      */
     @Builder.Default
     @Column(name = "stage3_duration_seconds", nullable = false)
@@ -98,6 +96,12 @@ public class UserRoadmapProgress {
     @Builder.Default
     @Column(name = "is_mastered", nullable = false)
     private Boolean isMastered = false;
+
+    /**
+     * Thời điểm tốt nghiệp bộ từ lần đầu tiên (dùng để chống farm nhiệm vụ)
+     */
+    @Column(name = "mastered_at")
+    private Instant masteredAt;
 
     /**
      * Đã mở khóa phần thưởng truyện ngắn AI Storyteller

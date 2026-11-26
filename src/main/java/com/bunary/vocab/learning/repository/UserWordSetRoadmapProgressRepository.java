@@ -11,22 +11,22 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import com.bunary.vocab.learning.model.UserRoadmapProgress;
+import com.bunary.vocab.learning.model.UserWordSetRoadmapProgress;
 
 @Repository
-public interface UserRoadmapProgressRepository extends JpaRepository<UserRoadmapProgress, Long>, JpaSpecificationExecutor<UserRoadmapProgress> {
+public interface UserWordSetRoadmapProgressRepository extends JpaRepository<UserWordSetRoadmapProgress, Long>, JpaSpecificationExecutor<UserWordSetRoadmapProgress> {
 
-    Optional<UserRoadmapProgress> findByUserIdAndWordSetId(UUID userId, Long wordSetId);
+    Optional<UserWordSetRoadmapProgress> findByUserIdAndWordSetId(UUID userId, Long wordSetId);
 
     /**
      * Lấy Top cao thủ xuất sắc nhất ở Trạm 3 cho Bảng Vàng Vinh Danh (Leaderboard)
      * Ưu tiên 1: Điểm số cao nhất
      * Ưu tiên 2: Thời gian hoàn thành ít nhất (nhanh nhất)
      */
-    @Query("SELECT urp FROM UserRoadmapProgress urp " +
+    @Query("SELECT urp FROM UserWordSetRoadmapProgress urp " +
            "WHERE urp.wordSet.id = :wordSetId AND urp.stage3HighestScore > 0 " +
            "ORDER BY urp.stage3HighestScore DESC, urp.stage3DurationSeconds ASC")
-    List<UserRoadmapProgress> findLeaderboardTopByWordSetId(
+    List<UserWordSetRoadmapProgress> findLeaderboardTopByWordSetId(
         @Param("wordSetId") Long wordSetId,
         Pageable pageable
     );

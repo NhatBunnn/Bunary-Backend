@@ -13,7 +13,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class UserRoadmapProgressResDTO {
+public class UserWordSetRoadmapProgressResDTO {
     private Long id;
     private Long wordSetId;
     private Integer currentStep;

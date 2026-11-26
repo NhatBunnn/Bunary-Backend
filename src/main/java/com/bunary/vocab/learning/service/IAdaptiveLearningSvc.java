@@ -6,10 +6,14 @@ import java.util.UUID;
 import com.bunary.vocab.learning.dto.request.GenerateStoryReqDTO;
 import com.bunary.vocab.learning.dto.request.RoadmapUpdateReqDTO;
 import com.bunary.vocab.learning.dto.request.Sm2ReviewReqDTO;
+import com.bunary.vocab.learning.dto.request.StartLearningSessionReqDTO;
+import com.bunary.vocab.learning.dto.request.SubmitStage3ReqDTO;
 import com.bunary.vocab.learning.dto.response.AiStoryResDTO;
 import com.bunary.vocab.learning.dto.response.LeaderboardItemResDTO;
 import com.bunary.vocab.learning.dto.response.MemoryDiagnosticResDTO;
-import com.bunary.vocab.learning.dto.response.UserRoadmapProgressResDTO;
+import com.bunary.vocab.learning.dto.response.StartLearningSessionResDTO;
+import com.bunary.vocab.learning.dto.response.SubmitStage3ResDTO;
+import com.bunary.vocab.learning.dto.response.UserWordSetRoadmapProgressResDTO;
 import com.bunary.vocab.learning.dto.response.UserWordProgressResDTO;
 
 public interface IAdaptiveLearningSvc {
@@ -32,12 +36,23 @@ public interface IAdaptiveLearningSvc {
     /**
      * Lấy tiến trình lộ trình 3 chặng của học viên trong bộ từ
      */
-    UserRoadmapProgressResDTO getRoadmapProgress(Long wordSetId);
+    UserWordSetRoadmapProgressResDTO getRoadmapProgress(Long wordSetId);
 
     /**
      * Cập nhật tiến trình lộ trình 3 chặng & kỷ lục đua top
      */
-    UserRoadmapProgressResDTO updateRoadmapProgress(Long wordSetId, RoadmapUpdateReqDTO req);
+    UserWordSetRoadmapProgressResDTO updateRoadmapProgress(Long wordSetId, RoadmapUpdateReqDTO req);
+
+    /**
+     * Khởi tạo phiên học 1 lần (chống replay/tua nhanh; tự random đề cho Trạm 3)
+     */
+    StartLearningSessionResDTO startLearningSession(StartLearningSessionReqDTO req);
+
+    /**
+     * Nộp bài Trạm 3 để Backend tự chấm điểm, tự tính thời gian & cập nhật tốt
+     * nghiệp
+     */
+    SubmitStage3ResDTO submitStage3Test(Long wordSetId, SubmitStage3ReqDTO req);
 
     /**
      * Lấy bảng vàng Top 5 cao thủ giải đề Trạm 3 nhanh nhất
@@ -50,7 +65,8 @@ public interface IAdaptiveLearningSvc {
     AiStoryResDTO getStory(Long wordSetId);
 
     /**
-     * Sinh mới truyện tranh 9 cảnh + ảnh lưới 3x3 bằng Cloudflare Workers AI (Kimi K2.7 + FLUX.2)
+     * Sinh mới truyện tranh 9 cảnh + ảnh lưới 3x3 bằng Cloudflare Workers AI (Kimi
+     * K2.7 + FLUX.2)
      */
     AiStoryResDTO generateStory(Long wordSetId, GenerateStoryReqDTO req);
 
