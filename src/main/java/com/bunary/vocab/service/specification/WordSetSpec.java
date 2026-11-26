@@ -3,6 +3,7 @@ package com.bunary.vocab.service.specification;
 import org.springframework.data.jpa.domain.Specification;
 
 import com.bunary.vocab.model.WordSet;
+import com.bunary.vocab.model.enums.ModerationStatusEnum;
 import com.bunary.vocab.model.enums.VisibilityEnum;
 
 import jakarta.persistence.criteria.JoinType;
@@ -14,6 +15,13 @@ public class WordSetSpec {
                 return cb.conjunction();
             return cb.equal(root.get("visibility"), visibilityEnum);
         };
+    }
+
+    public static Specification<WordSet> isModerationApproved() {
+        return (root, query, cb) -> cb.or(
+                cb.equal(root.get("moderationStatus"), ModerationStatusEnum.APPROVED),
+                cb.isNull(root.get("moderationStatus"))
+        );
     }
 
     public static Specification<WordSet> hasKeyword(String keyword) {

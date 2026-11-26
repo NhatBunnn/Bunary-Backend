@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.List;
 
 import com.bunary.vocab.learning.model.UserWordSetRecent;
+import com.bunary.vocab.model.enums.ModerationStatusEnum;
 import com.bunary.vocab.model.enums.VisibilityEnum;
 import com.bunary.vocab.model.enums.WordSetLevelEnum;
 import com.bunary.vocab.model.relation.WordSetTag;
@@ -51,6 +52,16 @@ public class WordSet {
 
     @Enumerated(EnumType.STRING)
     private VisibilityEnum visibility = VisibilityEnum.PRIVATE;
+
+    @Enumerated(EnumType.STRING)
+    @Builder.Default
+    private ModerationStatusEnum moderationStatus = ModerationStatusEnum.APPROVED;
+
+    @Column(length = 500)
+    private String moderationReason;
+
+    @Builder.Default
+    private Long moderationVersion = 0L;
 
     @Column(length = 1000)
     private String thumbnail;

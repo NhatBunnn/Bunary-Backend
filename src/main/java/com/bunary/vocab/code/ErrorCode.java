@@ -79,7 +79,12 @@ public enum ErrorCode {
     INSUFFICIENT_CRYSTAL(400, "INSUFFICIENT_CRYSTAL", "Bạn không đủ Tinh thể để mua gói Credit này!"),
     AI_QUEUE_FULL(429, "AI_QUEUE_FULL", "Hệ thống AI đang quá tải, vui lòng thử lại sau ít phút!"),
     AI_USER_QUEUE_LIMIT(429, "AI_USER_QUEUE_LIMIT", "Bạn đang có yêu cầu AI chờ xử lý, vui lòng đợi hoàn tất!"),
-    AI_TICKET_NOT_FOUND(404, "AI_TICKET_NOT_FOUND", "Không tìm thấy yêu cầu AI hoặc yêu cầu đã hết hạn!");
+    AI_TICKET_NOT_FOUND(404, "AI_TICKET_NOT_FOUND", "Không tìm thấy yêu cầu AI hoặc yêu cầu đã hết hạn!"),
+
+    // WordSet Moderation
+    WORDSET_MODERATION_INVALID(400, "WORDSET_MODERATION_INVALID", "Bộ từ vựng chưa đạt yêu cầu kiểm duyệt cơ bản!"),
+    WORDSET_RESUBMIT_COOLDOWN(429, "WORDSET_RESUBMIT_COOLDOWN", "Vui lòng đợi 30 giây trước khi gửi duyệt lại!"),
+    WORDSET_MODERATION_NOT_ALLOWED(400, "WORDSET_MODERATION_NOT_ALLOWED", "Bộ từ vựng hiện không ở trạng thái có thể gửi duyệt lại!");
 
     private final int code;
     private final String errorCode;

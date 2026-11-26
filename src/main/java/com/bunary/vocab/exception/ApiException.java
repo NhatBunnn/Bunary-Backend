@@ -33,4 +33,10 @@ public class ApiException extends RuntimeException {
         this.errorCode = errorCode.getErrorCode();
         this.message = errorCode.getMessage();
     }
+
+    public ApiException(ErrorCode errorCode, String customMessage) {
+        this.statusCode = errorCode.getCode();
+        this.errorCode = errorCode.getErrorCode();
+        this.message = (customMessage != null && !customMessage.isBlank()) ? customMessage : errorCode.getMessage();
+    }
 }

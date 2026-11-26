@@ -38,4 +38,6 @@ public interface IWordSetService {
     void recalculateAllPopularityScores();
 
     Page<WordSetReponseDTO> searchWordSets(String keyword, Pageable pageable);
+
+    WordSetReponseDTO resubmitModeration(Long wordSetId);
 }

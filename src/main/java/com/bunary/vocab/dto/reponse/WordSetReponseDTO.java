@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import com.bunary.vocab.dto.request.WordRequestDTO;
 
+import com.bunary.vocab.model.enums.ModerationStatusEnum;
 import com.bunary.vocab.model.enums.VisibilityEnum;
 import com.bunary.vocab.model.enums.WordSetLevelEnum;
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -32,6 +33,10 @@ public class WordSetReponseDTO {
     private String thumbnail;
 
     private VisibilityEnum visibility;
+
+    private ModerationStatusEnum moderationStatus;
+
+    private String moderationReason;
 
     private WordSetLevelEnum level;
 

@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import com.bunary.vocab.dto.reponse.WordSetReponseDTO;
 import com.bunary.vocab.dto.request.WordSetRequestDTO;
 import com.bunary.vocab.model.WordSet;
+import com.bunary.vocab.model.enums.ModerationStatusEnum;
 
 import lombok.AllArgsConstructor;
 
@@ -23,6 +24,10 @@ public class WordSetMapper {
         wordSetRep.setDescription(wordSet.getDescription());
         wordSetRep.setThumbnail(wordSet.getThumbnail());
         wordSetRep.setVisibility(wordSet.getVisibility());
+        wordSetRep.setModerationStatus(wordSet.getModerationStatus() != null
+                ? wordSet.getModerationStatus()
+                : ModerationStatusEnum.APPROVED);
+        wordSetRep.setModerationReason(wordSet.getModerationReason());
         wordSetRep.setLevel(wordSet.getLevel());
 
         return wordSetRep;

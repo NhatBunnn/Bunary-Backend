@@ -5,5 +5,6 @@ package com.bunary.vocab.ai.model;
  */
 public enum AiTicketType {
     VOCAB_SUGGEST,
-    AI_STORY
+    AI_STORY,
+    WORDSET_MODERATION
 }

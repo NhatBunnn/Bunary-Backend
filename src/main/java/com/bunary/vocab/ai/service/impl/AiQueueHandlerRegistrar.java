@@ -8,6 +8,8 @@ import com.bunary.vocab.ai.model.AiTicketType;
 import com.bunary.vocab.ai.service.IAiQueueService;
 import com.bunary.vocab.ai.service.IAiUsageService;
 import com.bunary.vocab.learning.service.IAdaptiveLearningSvc;
+import com.bunary.vocab.wordset.dto.event.WordSetModerationQueuePayload;
+import com.bunary.vocab.wordset.service.WordSetModerationTier2Service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import jakarta.annotation.PostConstruct;
@@ -23,6 +25,7 @@ public class AiQueueHandlerRegistrar {
     private final IAiQueueService aiQueueService;
     private final IAiUsageService aiUsageService;
     private final IAdaptiveLearningSvc adaptiveLearningSvc;
+    private final WordSetModerationTier2Service wordSetModerationTier2Service;
     private final ObjectMapper objectMapper;
 
     @PostConstruct
@@ -35,6 +38,11 @@ public class AiQueueHandlerRegistrar {
         aiQueueService.registerHandler(AiTicketType.AI_STORY, (userId, payloadJson) -> {
             AiStoryQueuePayload payload = deserialize(payloadJson, AiStoryQueuePayload.class);
             return adaptiveLearningSvc.generateStoryForUser(userId, payload.getWordSetId(), payload.getReq());
+        });
+
+        aiQueueService.registerHandler(AiTicketType.WORDSET_MODERATION, (userId, payloadJson) -> {
+            WordSetModerationQueuePayload payload = deserialize(payloadJson, WordSetModerationQueuePayload.class);
+            return wordSetModerationTier2Service.moderateWordSet(payload.getWordSetId(), payload.getModerationVersion());
         });
     }
 

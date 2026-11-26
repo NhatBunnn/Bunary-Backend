@@ -126,4 +126,16 @@ public class WordSetController {
                                                 .build());
         }
 
+        @PostMapping("/wordsets/{wordSetId}/resubmit-moderation")
+        public ResponseEntity<?> resubmitModeration(@PathVariable Long wordSetId) {
+                WordSetReponseDTO result = this.wordSetService.resubmitModeration(wordSetId);
+
+                return ResponseEntity.ok()
+                                .body(SuccessReponseDTO.builder()
+                                                .statusCode(200)
+                                                .message("Đã gửi yêu cầu kiểm duyệt lại")
+                                                .data(result)
+                                                .build());
+        }
+
 }

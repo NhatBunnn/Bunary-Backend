@@ -44,7 +44,7 @@ public class AiQueueService implements IAiQueueService {
     @Value("${ai.queue.max-size:40}")
     private int maxQueueSize;
 
-    @Value("${ai.queue.max-active-per-user:2}")
+    @Value("${ai.queue.max-active-per-user:1}")
     private int maxActivePerUser;
 
     private static final String QUEUE_KEY = "ai:queue:pending";

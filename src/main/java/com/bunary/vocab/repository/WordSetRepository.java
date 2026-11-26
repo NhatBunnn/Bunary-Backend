@@ -41,10 +41,15 @@ public interface WordSetRepository extends JpaRepository<WordSet, Long>, JpaSpec
         @Query("SELECT w FROM WordSet w WHERE w.id = :id")
         Optional<WordSet> findByIdWithWords(Long id);
 
+        @EntityGraph(attributePaths = { "Words", "user" })
+        @Query("SELECT w FROM WordSet w WHERE w.id = :id")
+        Optional<WordSet> findByIdWithWordsAndUser(@Param("id") Long id);
+
         Page<WordSet> findByCollections_Id(Long collectionId, Pageable pageable);
 
         @EntityGraph(attributePaths = { "user" })
-        @Query("SELECT w FROM WordSet w WHERE w.visibility = :visibilityEnum")
+        @Query("SELECT w FROM WordSet w WHERE w.visibility = :visibilityEnum " +
+                        "AND (w.moderationStatus = com.bunary.vocab.model.enums.ModerationStatusEnum.APPROVED OR w.moderationStatus IS NULL)")
         Page<WordSet> findAllByVisibilityWithUser(VisibilityEnum visibilityEnum, Pageable pageable);
 
         Page<WordSet> findAll(Specification<WordSet> specification, Pageable pageable);
@@ -65,7 +70,8 @@ public interface WordSetRepository extends JpaRepository<WordSet, Long>, JpaSpec
 
         @Query("SELECT w FROM WordSet w " +
                         "WHERE w.title LIKE CONCAT('%', :keyword, '%') " +
-                        "AND w.visibility = :visibility")
+                        "AND w.visibility = :visibility " +
+                        "AND (w.moderationStatus = com.bunary.vocab.model.enums.ModerationStatusEnum.APPROVED OR w.moderationStatus IS NULL)")
         Page<WordSet> searchWithVisibility(
                         @Param("keyword") String keyword,
                         @Param("visibility") VisibilityEnum visibility,

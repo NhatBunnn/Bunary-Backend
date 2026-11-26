@@ -1,8 +1,10 @@
 package com.bunary.vocab.service.wordSet;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -11,14 +13,20 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.bunary.vocab.ai.model.AiTicketType;
+import com.bunary.vocab.ai.service.IAiQueueService;
 import com.bunary.vocab.code.ErrorCode;
 import com.bunary.vocab.dto.reponse.UserResponseDTO;
 import com.bunary.vocab.dto.reponse.WordSetReponseDTO;
 import com.bunary.vocab.dto.reponse.WordSetStatResDTO;
 import com.bunary.vocab.dto.request.TagReqDTO;
+import com.bunary.vocab.dto.request.WordRequestDTO;
 import com.bunary.vocab.dto.request.WordSetRequestDTO;
 import com.bunary.vocab.exception.ApiException;
 import com.bunary.vocab.mapper.CollectionMapper;
@@ -32,6 +40,7 @@ import com.bunary.vocab.model.User;
 import com.bunary.vocab.model.Word;
 import com.bunary.vocab.model.WordSet;
 import com.bunary.vocab.model.WordSetStat;
+import com.bunary.vocab.model.enums.ModerationStatusEnum;
 import com.bunary.vocab.model.enums.VisibilityEnum;
 import com.bunary.vocab.model.relation.WordSetTag;
 import com.bunary.vocab.repository.TagRepository;
@@ -46,17 +55,24 @@ import com.bunary.vocab.service.specification.WordSetSpec;
 import com.bunary.vocab.user.dto.event.ActorEventDTO;
 import com.bunary.vocab.util.wordSet.WordSetStatCalculator;
 import com.bunary.vocab.wordset.dto.event.WordSetEventDTO;
+import com.bunary.vocab.wordset.dto.event.WordSetModerationQueuePayload;
 import com.bunary.vocab.wordset.event.WordsetCreatedEvent;
+import com.bunary.vocab.wordset.service.WordSetModerationTier1Service;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @AllArgsConstructor
 @Service
 public class WordSetService implements IWordSetService {
+    private static final String MODERATION_COOLDOWN_PREFIX = "ws:mod:cooldown:";
+    private static final Duration MODERATION_COOLDOWN_TTL = Duration.ofSeconds(30);
+
     private final WordSetRepository wordSetRepository;
     private final WordSetMapper wordSetMapper;
     private final WordMapper wordMapper;
@@ -71,6 +87,9 @@ public class WordSetService implements IWordSetService {
     private final UserRepository userRepository;
     private final TagRepository tagRepository;
     private final WordSetTagRepository wordSetTagRepository;
+    private final WordSetModerationTier1Service moderationTier1Service;
+    private final IAiQueueService aiQueueService;
+    private final StringRedisTemplate redisTemplate;
 
     // Event Publisher
     private final ApplicationEventPublisher publisher;
@@ -183,33 +202,25 @@ public class WordSetService implements IWordSetService {
             Map<Long, Word> existingWords = wordSet.getWords().stream()
                     .collect(Collectors.toMap(Word::getId, w -> w));
 
-            List<Word> words = new ArrayList<>();
-            words = wordSetDTO.getWord().stream().map((w) -> {
-                Word word;
+            List<Word> newWords = new ArrayList<>();
+            for (WordRequestDTO w : wordSetDTO.getWord()) {
                 if (w.getId() != null) {
-                    word = existingWords.get(w.getId());
-                    word.setIpa(w.getIpa());
-                    word.setMeaning(w.getMeaning());
-                    word.setPartOfSpeech(w.getPartOfSpeech());
-                    word.setTerm(w.getTerm());
-                    word.setThumbnail(w.getThumbnail());
+                    Word word = existingWords.get(w.getId());
+                    if (word != null) {
+                        word.setIpa(w.getIpa());
+                        word.setMeaning(w.getMeaning());
+                        word.setPartOfSpeech(w.getPartOfSpeech());
+                        word.setTerm(w.getTerm());
+                        word.setThumbnail(w.getThumbnail());
+                    }
                 } else {
-                    word = this.wordMapper.convertToWord(w);
+                    Word word = this.wordMapper.convertToWord(w);
                     word.setWordSet(wordSet);
+                    newWords.add(word);
                 }
+            }
 
-                return word;
-            }).collect(Collectors.toCollection(ArrayList::new));
-            /*
-             * .toList() trả về immutable list.
-             * Hibernate muốn mutable list để quản lý @OneToMany.
-             * .collect(Collectors.toCollection(ArrayList::new)) → mutable list, Hibernate
-             * thao tác bình thường
-             * ( chưa hiểu lắm nào xem lại )
-             */
-
-            // wordSet.setWords(words);
-            wordSet.getWords().addAll(words);
+            wordSet.getWords().addAll(newWords);
         }
 
         WordSet currentWordSet = this.save(wordSet);
@@ -221,6 +232,21 @@ public class WordSetService implements IWordSetService {
         this.wordSetStatRepo.save(stat);
 
         // end
+        List<WordSetModerationTier1Service.WordCheckItem> tier1Items = toCheckItemsFromEntities(
+                currentWordSet.getWords());
+        this.moderationTier1Service.validate(currentWordSet.getTitle(), currentWordSet.getDescription(), tier1Items);
+
+        long nextVersion = (currentWordSet.getModerationVersion() != null ? currentWordSet.getModerationVersion() : 0L)
+                + 1L;
+        currentWordSet.setModerationVersion(nextVersion);
+        currentWordSet.setModerationStatus(ModerationStatusEnum.PENDING);
+        currentWordSet.setModerationReason(null);
+        currentWordSet = this.save(currentWordSet);
+
+        UUID ownerId = currentWordSet.getUser() != null ? currentWordSet.getUser().getId()
+                : UUID.fromString(this.securityUtil.getCurrentUser().get());
+        scheduleTier2ModerationAfterCommit(currentWordSet.getId(), ownerId, nextVersion);
+
         WordSetReponseDTO result = this.wordSetMapper.convertToWordSetReponseDTO(currentWordSet);
         result.setTags(this.tagMapper.convertToResDTO(tags));
 
@@ -231,11 +257,20 @@ public class WordSetService implements IWordSetService {
     @Override
     @Transactional
     public WordSetReponseDTO createWordSet(WordSetRequestDTO wordSetDTO, MultipartFile file) throws Exception {
+        // Tier 1 moderation (0 token AI)
+        this.moderationTier1Service.validate(
+                wordSetDTO.getTitle(),
+                wordSetDTO.getDescription(),
+                toCheckItemsFromDto(wordSetDTO.getWord()));
+
         // Wordset
         WordSet wordSet = this.wordSetMapper.convertToWordSet(wordSetDTO);
         if (wordSetDTO.getVisibility() == null) {
             wordSet.setVisibility(VisibilityEnum.PRIVATE);
         }
+        wordSet.setModerationStatus(ModerationStatusEnum.PENDING);
+        wordSet.setModerationReason(null);
+        wordSet.setModerationVersion(1L);
         User user = this.userRepository.findById(UUID.fromString(this.securityUtil.getCurrentUser().get()))
                 .orElseThrow(() -> new ApiException(ErrorCode.ID_NOT_FOUND));
 
@@ -307,6 +342,8 @@ public class WordSetService implements IWordSetService {
         this.wordSetStatRepo.save(stat);
 
         // end
+        scheduleTier2ModerationAfterCommit(curWordSet.getId(), user.getId(), curWordSet.getModerationVersion());
+
         WordSetReponseDTO result = this.wordSetMapper.convertToWordSetReponseDTO(curWordSet);
         result.setTags(this.tagMapper.convertToResDTO(tags));
 
@@ -343,13 +380,7 @@ public class WordSetService implements IWordSetService {
         WordSet wordSet = this.wordSetRepository.findById(id)
                 .orElseThrow(() -> new ApiException(ErrorCode.ID_NOT_FOUND));
 
-        UUID userId = UUID.fromString(securityUtil.getCurrentUser().get());
-
-        if (wordSet.getVisibility().equals(VisibilityEnum.PRIVATE)) {
-            if (!wordSet.getUser().getId().equals(userId)) {
-                throw new ApiException(ErrorCode.FORBIDDEN);
-            }
-        }
+        checkViewPermission(wordSet);
 
         WordSetReponseDTO wordSetDTO = this.wordSetMapper.convertToWordSetReponseDTO(wordSet);
         wordSetDTO.setAuthor(this.userMapper.convertToUserResponseDTO(wordSet.getUser()));
@@ -361,8 +392,10 @@ public class WordSetService implements IWordSetService {
 
     @Override
     public WordSetReponseDTO findByIdWithWords(Long id) {
-        WordSet wordSet = this.wordSetRepository.findByIdWithWords(id)
+        WordSet wordSet = this.wordSetRepository.findByIdWithWordsAndUser(id)
                 .orElseThrow(() -> new ApiException(ErrorCode.ID_NOT_FOUND));
+
+        checkViewPermission(wordSet);
 
         WordSetReponseDTO wordSetDTO = this.wordSetMapper.convertToWordSetReponseDTO(wordSet);
         wordSetDTO.getWords().addAll(this.wordMapper.convertToWordReponseDTO(wordSet.getWords()));
@@ -455,6 +488,9 @@ public class WordSetService implements IWordSetService {
             }
         }
 
+        // Only expose approved wordsets on public listings
+        spec = spec.and(WordSetSpec.isModerationApproved());
+
         // fetch join user and stat (avoid N+1)
         spec = spec.and(WordSetSpec.fetchUserAndStat());
 
@@ -517,6 +553,117 @@ public class WordSetService implements IWordSetService {
         if (!isOwner && !isAdmin) {
             throw new ApiException(ErrorCode.FORBIDDEN);
         }
+    }
+
+    @Override
+    @Transactional
+    public WordSetReponseDTO resubmitModeration(Long wordSetId) {
+        WordSet wordSet = this.wordSetRepository.findByIdWithWordsAndUser(wordSetId)
+                .orElseThrow(() -> new ApiException(ErrorCode.ID_NOT_FOUND));
+
+        this.checkAccess(wordSet);
+
+        ModerationStatusEnum currentStatus = wordSet.getModerationStatus();
+        if (currentStatus != ModerationStatusEnum.FAILED && currentStatus != ModerationStatusEnum.REJECTED) {
+            throw new ApiException(ErrorCode.WORDSET_MODERATION_NOT_ALLOWED);
+        }
+
+        String cooldownKey = MODERATION_COOLDOWN_PREFIX + wordSetId;
+        if (Boolean.TRUE.equals(redisTemplate.hasKey(cooldownKey))) {
+            throw new ApiException(ErrorCode.WORDSET_RESUBMIT_COOLDOWN);
+        }
+
+        this.moderationTier1Service.validate(
+                wordSet.getTitle(),
+                wordSet.getDescription(),
+                toCheckItemsFromEntities(wordSet.getWords()));
+
+        long nextVersion = (wordSet.getModerationVersion() != null ? wordSet.getModerationVersion() : 0L) + 1L;
+        wordSet.setModerationVersion(nextVersion);
+        wordSet.setModerationStatus(ModerationStatusEnum.PENDING);
+        wordSet.setModerationReason(null);
+        WordSet saved = this.save(wordSet);
+
+        redisTemplate.opsForValue().set(cooldownKey, "1", MODERATION_COOLDOWN_TTL);
+
+        UUID ownerId = saved.getUser() != null ? saved.getUser().getId()
+                : UUID.fromString(this.securityUtil.getCurrentUser().get());
+        scheduleTier2ModerationAfterCommit(saved.getId(), ownerId, nextVersion);
+
+        return this.wordSetMapper.convertToWordSetReponseDTO(saved);
+    }
+
+    private void checkViewPermission(WordSet wordSet) {
+        boolean isPrivate = VisibilityEnum.PRIVATE.equals(wordSet.getVisibility());
+        boolean isUnapproved = wordSet.getModerationStatus() != null
+                && wordSet.getModerationStatus() != ModerationStatusEnum.APPROVED;
+
+        if (!isPrivate && !isUnapproved) {
+            return;
+        }
+
+        String currentUserStr = securityUtil.getCurrentUser().orElse(null);
+        if (currentUserStr == null) {
+            throw new ApiException(ErrorCode.FORBIDDEN);
+        }
+        UUID userId = UUID.fromString(currentUserStr);
+        boolean isOwner = wordSet.getUser() != null && wordSet.getUser().getId().equals(userId);
+        boolean isAdmin = securityUtil.getCurrentUserRoles().contains("ROLE_ADMIN");
+        if (!isOwner && !isAdmin) {
+            throw new ApiException(ErrorCode.FORBIDDEN);
+        }
+    }
+
+    private void scheduleTier2ModerationAfterCommit(Long wordSetId, UUID userId, Long version) {
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    enqueueTier2Moderation(wordSetId, userId, version);
+                }
+            });
+        } else {
+            enqueueTier2Moderation(wordSetId, userId, version);
+        }
+    }
+
+    private void enqueueTier2Moderation(Long wordSetId, UUID userId, Long version) {
+        try {
+            aiQueueService.enqueue(
+                    userId,
+                    AiTicketType.WORDSET_MODERATION,
+                    WordSetModerationQueuePayload.builder()
+                            .wordSetId(wordSetId)
+                            .moderationVersion(version)
+                            .build());
+        } catch (Exception e) {
+            log.warn("Could not enqueue Tier 2 moderation for WordSet {}: {}", wordSetId, e.getMessage());
+            wordSetRepository.findById(wordSetId).ifPresent(ws -> {
+                if (Objects.equals(ws.getModerationVersion(), version)) {
+                    ws.setModerationStatus(ModerationStatusEnum.FAILED);
+                    ws.setModerationReason("Hàng đợi AI đang bận, vui lòng bấm Gửi duyệt lại sau ít phút.");
+                    wordSetRepository.save(ws);
+                }
+            });
+        }
+    }
+
+    private List<WordSetModerationTier1Service.WordCheckItem> toCheckItemsFromDto(List<WordRequestDTO> dtoWords) {
+        if (dtoWords == null) {
+            return List.of();
+        }
+        return dtoWords.stream()
+                .map(w -> new WordSetModerationTier1Service.WordCheckItem(w.getTerm(), w.getMeaning(), null))
+                .toList();
+    }
+
+    private List<WordSetModerationTier1Service.WordCheckItem> toCheckItemsFromEntities(List<Word> entities) {
+        if (entities == null) {
+            return List.of();
+        }
+        return entities.stream()
+                .map(w -> new WordSetModerationTier1Service.WordCheckItem(w.getTerm(), w.getMeaning(), w.getExample()))
+                .toList();
     }
 
 }

@@ -31,6 +31,8 @@ public class LlmClientService {
     private final StringRedisTemplate redisTemplate;
 
     private static final String GEMINI_COOLDOWN_KEY = "ai:cooldown:gemini";
+    private static final String GEMINI_RPM_KEY = "ai:rpm:gemini";
+    private static final int GEMINI_MAX_RPM = 15;
     private static final Duration GEMINI_COOLDOWN_DURATION = Duration.ofSeconds(60);
 
     @Value("${gemini.api.key:}")
@@ -64,10 +66,10 @@ public class LlmClientService {
 
         int lastStatus = 0;
 
-        // 1. Thử lần lượt các model Gemini (bỏ qua nếu đang cooldown 60s do 429)
+        // 1. Thử lần lượt các model Gemini (bỏ qua nếu đang cooldown 60s hoặc vừa chạm ngưỡng 15 RPM)
         if (geminiApiKey != null && !geminiApiKey.isBlank()) {
-            if (isGeminiInCooldown()) {
-                log.info("Gemini is in 60s cooldown, skipping directly to Groq fallback.");
+            if (isGeminiInCooldown() || isGeminiRpmLimitReached()) {
+                log.info("Gemini is in 60s cooldown or reached {} RPM, skipping directly to Groq fallback.", GEMINI_MAX_RPM);
             } else {
                 for (String model : GEMINI_MODELS) {
                     try {
@@ -163,6 +165,25 @@ public class LlmClientService {
         }
 
         throw new RuntimeException("AI hiện đang quá tải hoặc không phản hồi (HTTP " + lastStatus + "). Vui lòng thử lại sau giây lát!");
+    }
+
+    private boolean isGeminiRpmLimitReached() {
+        try {
+            Long count = redisTemplate.opsForValue().increment(GEMINI_RPM_KEY);
+            if (count != null && count == 1L) {
+                redisTemplate.expire(GEMINI_RPM_KEY, Duration.ofSeconds(60));
+            }
+            if (count != null && count >= GEMINI_MAX_RPM) {
+                log.warn("Gemini reached {} RPM limit (count={}). Activating 60s cooldown and falling back to Groq.",
+                        GEMINI_MAX_RPM, count);
+                activateGeminiCooldown();
+                return true;
+            }
+            return false;
+        } catch (Exception e) {
+            log.warn("Failed to track Gemini RPM in Redis: {}", e.getMessage());
+            return false;
+        }
     }
 
     private boolean isGeminiInCooldown() {
