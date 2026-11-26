@@ -76,7 +76,10 @@ public enum ErrorCode {
 
     // AI & Quota
     AI_USAGE_EXHAUSTED(429, "AI_USAGE_EXHAUSTED", "Bạn đã hết lượt sử dụng AI hôm nay. Hãy nâng cấp thêm AI Credits!"),
-    INSUFFICIENT_CRYSTAL(400, "INSUFFICIENT_CRYSTAL", "Bạn không đủ Tinh thể để mua gói Credit này!");
+    INSUFFICIENT_CRYSTAL(400, "INSUFFICIENT_CRYSTAL", "Bạn không đủ Tinh thể để mua gói Credit này!"),
+    AI_QUEUE_FULL(429, "AI_QUEUE_FULL", "Hệ thống AI đang quá tải, vui lòng thử lại sau ít phút!"),
+    AI_USER_QUEUE_LIMIT(429, "AI_USER_QUEUE_LIMIT", "Bạn đang có yêu cầu AI chờ xử lý, vui lòng đợi hoàn tất!"),
+    AI_TICKET_NOT_FOUND(404, "AI_TICKET_NOT_FOUND", "Không tìm thấy yêu cầu AI hoặc yêu cầu đã hết hạn!");
 
     private final int code;
     private final String errorCode;

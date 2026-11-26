@@ -319,6 +319,16 @@ public class AdaptiveLearningSvc implements IAdaptiveLearningSvc {
     @Override
     @Transactional
     public AiStoryResDTO generateStory(Long wordSetId, GenerateStoryReqDTO req) {
+        UUID userId = null;
+        try {
+            userId = getCurrentUserId();
+        } catch (Exception ignored) {}
+        return generateStoryForUser(userId, wordSetId, req);
+    }
+
+    @Override
+    @Transactional
+    public AiStoryResDTO generateStoryForUser(UUID userId, Long wordSetId, GenerateStoryReqDTO req) {
         WordSet wordSet = getWordSetOrThrow(wordSetId);
         List<Word> words = wordRepository.findByWordSetId(wordSetId);
         if (words.isEmpty()) {
@@ -353,9 +363,11 @@ public class AdaptiveLearningSvc implements IAdaptiveLearningSvc {
         }
 
         User author = null;
-        try {
-            author = getUserOrThrow(getCurrentUserId());
-        } catch (Exception ignored) {}
+        if (userId != null) {
+            try {
+                author = getUserOrThrow(userId);
+            } catch (Exception ignored) {}
+        }
 
         WordSetAiStory entity = wordSetAiStoryRepo.findFirstByWordSetIdOrderByLikesCountDesc(wordSetId)
                 .orElse(WordSetAiStory.builder().wordSet(wordSet).likesCount(0).build());

@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -27,6 +28,10 @@ import lombok.extern.slf4j.Slf4j;
 public class LlmClientService {
 
     private final ObjectMapper objectMapper;
+    private final StringRedisTemplate redisTemplate;
+
+    private static final String GEMINI_COOLDOWN_KEY = "ai:cooldown:gemini";
+    private static final Duration GEMINI_COOLDOWN_DURATION = Duration.ofSeconds(60);
 
     @Value("${gemini.api.key:}")
     private String geminiApiKey;
@@ -59,45 +64,53 @@ public class LlmClientService {
 
         int lastStatus = 0;
 
-        // 1. Thử lần lượt các model Gemini
+        // 1. Thử lần lượt các model Gemini (bỏ qua nếu đang cooldown 60s do 429)
         if (geminiApiKey != null && !geminiApiKey.isBlank()) {
-            for (String model : GEMINI_MODELS) {
-                try {
-                    Map<String, Object> payload = Map.of(
-                            "contents", List.of(Map.of("parts", List.of(Map.of("text", combinedPrompt)))),
-                            "generationConfig", Map.of(
-                                    "temperature", temperature,
-                                    "responseMimeType", "application/json"
-                            )
-                    );
+            if (isGeminiInCooldown()) {
+                log.info("Gemini is in 60s cooldown, skipping directly to Groq fallback.");
+            } else {
+                for (String model : GEMINI_MODELS) {
+                    try {
+                        Map<String, Object> payload = Map.of(
+                                "contents", List.of(Map.of("parts", List.of(Map.of("text", combinedPrompt)))),
+                                "generationConfig", Map.of(
+                                        "temperature", temperature,
+                                        "responseMimeType", "application/json"
+                                )
+                        );
 
-                    String endpoint = String.format(
-                            "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent?key=%s",
-                            model, geminiApiKey.trim()
-                    );
+                        String endpoint = String.format(
+                                "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent?key=%s",
+                                model, geminiApiKey.trim()
+                        );
 
-                    HttpRequest request = HttpRequest.newBuilder()
-                            .uri(URI.create(endpoint))
-                            .timeout(Duration.ofSeconds(12))
-                            .header("Content-Type", "application/json")
-                            .POST(HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(payload)))
-                            .build();
+                        HttpRequest request = HttpRequest.newBuilder()
+                                .uri(URI.create(endpoint))
+                                .timeout(Duration.ofSeconds(12))
+                                .header("Content-Type", "application/json")
+                                .POST(HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(payload)))
+                                .build();
 
-                    HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-                    lastStatus = response.statusCode();
+                        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+                        lastStatus = response.statusCode();
 
-                    if (lastStatus >= 200 && lastStatus < 300) {
-                        JsonNode root = objectMapper.readTree(response.body());
-                        String text = root.path("candidates").path(0).path("content").path("parts").path(0).path("text").asText("");
-                        if (!text.isBlank()) {
-                            log.info("LLM success via Gemini [{}]", model);
-                            return stripMarkdownFences(text);
+                        if (lastStatus >= 200 && lastStatus < 300) {
+                            JsonNode root = objectMapper.readTree(response.body());
+                            String text = root.path("candidates").path(0).path("content").path("parts").path(0).path("text").asText("");
+                            if (!text.isBlank()) {
+                                log.info("LLM success via Gemini [{}]", model);
+                                return stripMarkdownFences(text);
+                            }
+                        } else if (lastStatus == 429) {
+                            log.warn("Gemini [{}] hit HTTP 429 rate limit. Activating 60s cooldown and falling back to Groq.", model);
+                            activateGeminiCooldown();
+                            break;
+                        } else {
+                            log.warn("Gemini [{}] returned HTTP {}: {}", model, lastStatus, response.body());
                         }
-                    } else {
-                        log.warn("Gemini [{}] returned HTTP {}: {}", model, lastStatus, response.body());
+                    } catch (Exception e) {
+                        log.warn("Gemini [{}] exception: {}", model, e.getMessage());
                     }
-                } catch (Exception e) {
-                    log.warn("Gemini [{}] exception: {}", model, e.getMessage());
                 }
             }
         }
@@ -150,6 +163,23 @@ public class LlmClientService {
         }
 
         throw new RuntimeException("AI hiện đang quá tải hoặc không phản hồi (HTTP " + lastStatus + "). Vui lòng thử lại sau giây lát!");
+    }
+
+    private boolean isGeminiInCooldown() {
+        try {
+            return Boolean.TRUE.equals(redisTemplate.hasKey(GEMINI_COOLDOWN_KEY));
+        } catch (Exception e) {
+            log.warn("Failed to check Gemini cooldown in Redis: {}", e.getMessage());
+            return false;
+        }
+    }
+
+    private void activateGeminiCooldown() {
+        try {
+            redisTemplate.opsForValue().set(GEMINI_COOLDOWN_KEY, "1", GEMINI_COOLDOWN_DURATION);
+        } catch (Exception e) {
+            log.warn("Failed to set Gemini cooldown in Redis: {}", e.getMessage());
+        }
     }
 
     public String stripMarkdownFences(String raw) {

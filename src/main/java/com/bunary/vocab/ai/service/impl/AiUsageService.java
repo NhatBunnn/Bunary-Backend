@@ -161,6 +161,12 @@ public class AiUsageService implements IAiUsageService {
     @Override
     @Transactional
     public SuggestWordsResDTO suggestWords(SuggestWordsReqDTO req) {
+        return suggestWordsForUser(securityUtil.getCurrentUserId(), req);
+    }
+
+    @Override
+    @Transactional
+    public SuggestWordsResDTO suggestWordsForUser(UUID userId, SuggestWordsReqDTO req) {
         if (req == null) {
             throw new ApiException(ErrorCode.BAD_REQUEST);
         }
@@ -178,7 +184,6 @@ public class AiUsageService implements IAiUsageService {
             throw new ApiException(ErrorCode.BAD_REQUEST);
         }
 
-        UUID userId = securityUtil.getCurrentUserId();
         UserAiUsage usage = getOrInitUsage(userId);
 
         // Kiểm tra và trừ 1 lượt AI Usage (ưu tiên Free daily quota trước, sau đó trừ

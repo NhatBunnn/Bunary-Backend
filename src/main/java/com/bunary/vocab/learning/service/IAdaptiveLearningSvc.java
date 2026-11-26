@@ -1,6 +1,7 @@
 package com.bunary.vocab.learning.service;
 
 import java.util.List;
+import java.util.UUID;
 
 import com.bunary.vocab.learning.dto.request.GenerateStoryReqDTO;
 import com.bunary.vocab.learning.dto.request.RoadmapUpdateReqDTO;
@@ -52,4 +53,6 @@ public interface IAdaptiveLearningSvc {
      * Sinh mới truyện tranh 9 cảnh + ảnh lưới 3x3 bằng Cloudflare Workers AI (Kimi K2.7 + FLUX.2)
      */
     AiStoryResDTO generateStory(Long wordSetId, GenerateStoryReqDTO req);
+
+    AiStoryResDTO generateStoryForUser(UUID userId, Long wordSetId, GenerateStoryReqDTO req);
 }

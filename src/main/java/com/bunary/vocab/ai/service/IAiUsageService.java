@@ -1,6 +1,7 @@
 package com.bunary.vocab.ai.service;
 
 import java.util.List;
+import java.util.UUID;
 
 import com.bunary.vocab.ai.dto.request.SuggestWordsReqDTO;
 import com.bunary.vocab.ai.dto.response.AiUsageResDTO;
@@ -15,5 +16,7 @@ public interface IAiUsageService {
     AutoFillResDTO autoFill(List<String> terms);
 
     SuggestWordsResDTO suggestWords(SuggestWordsReqDTO req);
+
+    SuggestWordsResDTO suggestWordsForUser(UUID userId, SuggestWordsReqDTO req);
 }
 

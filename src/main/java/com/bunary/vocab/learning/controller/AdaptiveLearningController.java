@@ -11,6 +11,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.bunary.vocab.ai.dto.request.AiStoryQueuePayload;
+import com.bunary.vocab.ai.dto.response.AiQueueTicketResponse;
+import com.bunary.vocab.ai.model.AiTicketType;
+import com.bunary.vocab.ai.service.IAiQueueService;
 import com.bunary.vocab.dto.SuccessReponseDTO;
 import com.bunary.vocab.learning.dto.request.GenerateStoryReqDTO;
 import com.bunary.vocab.learning.dto.request.RoadmapUpdateReqDTO;
@@ -21,6 +25,7 @@ import com.bunary.vocab.learning.dto.response.MemoryDiagnosticResDTO;
 import com.bunary.vocab.learning.dto.response.UserRoadmapProgressResDTO;
 import com.bunary.vocab.learning.dto.response.UserWordProgressResDTO;
 import com.bunary.vocab.learning.service.IAdaptiveLearningSvc;
+import com.bunary.vocab.security.SecurityUtil;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -31,6 +36,8 @@ import lombok.RequiredArgsConstructor;
 public class AdaptiveLearningController {
 
     private final IAdaptiveLearningSvc adaptiveLearningSvc;
+    private final IAiQueueService aiQueueService;
+    private final SecurityUtil securityUtil;
 
     /**
      * Lấy dữ liệu phân tích chẩn đoán trí nhớ 3 màu (X-quang) của bộ từ vựng
@@ -134,11 +141,14 @@ public class AdaptiveLearningController {
     public ResponseEntity<SuccessReponseDTO> generateAiStory(
             @PathVariable Long wordSetId,
             @RequestBody(required = false) GenerateStoryReqDTO req) {
-        AiStoryResDTO story = adaptiveLearningSvc.generateStory(wordSetId, req);
-        return ResponseEntity.ok(SuccessReponseDTO.builder()
-                .statusCode(200)
-                .message("Tạo truyện tranh AI 9 cảnh thành công")
-                .data(story)
+        AiQueueTicketResponse ticket = aiQueueService.enqueue(
+                securityUtil.getCurrentUserId(),
+                AiTicketType.AI_STORY,
+                AiStoryQueuePayload.builder().wordSetId(wordSetId).req(req).build());
+        return ResponseEntity.accepted().body(SuccessReponseDTO.builder()
+                .statusCode(202)
+                .message("Đã đưa yêu cầu tạo truyện tranh AI vào hàng đợi")
+                .data(ticket)
                 .build());
     }
 }

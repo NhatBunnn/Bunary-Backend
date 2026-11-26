@@ -6,11 +6,14 @@ import org.springframework.web.bind.annotation.*;
 import com.bunary.vocab.ai.dto.request.AutoFillReqDTO;
 import com.bunary.vocab.ai.dto.request.BuyAiCreditsReqDTO;
 import com.bunary.vocab.ai.dto.request.SuggestWordsReqDTO;
+import com.bunary.vocab.ai.dto.response.AiQueueTicketResponse;
 import com.bunary.vocab.ai.dto.response.AiUsageResDTO;
 import com.bunary.vocab.ai.dto.response.AutoFillResDTO;
-import com.bunary.vocab.ai.dto.response.SuggestWordsResDTO;
+import com.bunary.vocab.ai.model.AiTicketType;
+import com.bunary.vocab.ai.service.IAiQueueService;
 import com.bunary.vocab.ai.service.IAiUsageService;
 import com.bunary.vocab.dto.SuccessReponseDTO;
+import com.bunary.vocab.security.SecurityUtil;
 
 import lombok.RequiredArgsConstructor;
 
@@ -20,6 +23,8 @@ import lombok.RequiredArgsConstructor;
 public class AiController {
 
     private final IAiUsageService aiUsageService;
+    private final IAiQueueService aiQueueService;
+    private final SecurityUtil securityUtil;
 
     @GetMapping("/usage")
     public ResponseEntity<?> getUsage() {
@@ -56,12 +61,15 @@ public class AiController {
 
     @PostMapping("/suggest-words")
     public ResponseEntity<?> suggestWords(@RequestBody SuggestWordsReqDTO req) {
-        SuggestWordsResDTO result = aiUsageService.suggestWords(req);
-        return ResponseEntity.ok(
+        AiQueueTicketResponse ticket = aiQueueService.enqueue(
+                securityUtil.getCurrentUserId(),
+                AiTicketType.VOCAB_SUGGEST,
+                req);
+        return ResponseEntity.accepted().body(
                 SuccessReponseDTO.builder()
-                        .statusCode(200)
-                        .message("Gợi ý từ thành công")
-                        .data(result)
+                        .statusCode(202)
+                        .message("Đã đưa yêu cầu gợi ý từ vựng vào hàng đợi AI")
+                        .data(ticket)
                         .build());
     }
 }
