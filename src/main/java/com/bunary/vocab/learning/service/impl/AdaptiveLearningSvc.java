@@ -53,6 +53,7 @@ import com.bunary.vocab.repository.UserRepository;
 import com.bunary.vocab.repository.WordRepository;
 import com.bunary.vocab.repository.WordSetRepository;
 import com.bunary.vocab.security.SecurityUtil;
+import com.bunary.vocab.user.service.IUserStatsSvc;
 
 import lombok.RequiredArgsConstructor;
 
@@ -70,6 +71,7 @@ public class AdaptiveLearningSvc implements IAdaptiveLearningSvc {
     private final UserWordSetRoadmapProgressRepository userRoadmapProgressRepo;
     private final WordSetAiStoryRepository wordSetAiStoryRepo;
     private final LearningSessionRepository learningSessionRepo;
+    private final IUserStatsSvc userStatsSvc;
 
     @Override
     @Transactional(readOnly = true)
@@ -178,6 +180,7 @@ public class AdaptiveLearningSvc implements IAdaptiveLearningSvc {
         progress.setLastReviewedAt(Instant.now());
 
         UserWordProgress saved = userWordProgressRepo.save(progress);
+        userStatsSvc.recordStudyActivity(userId);
 
         return mapToWordProgressDTO(saved);
     }
@@ -452,6 +455,7 @@ public class AdaptiveLearningSvc implements IAdaptiveLearningSvc {
             throw new ApiException(ErrorCode.INVALID_REQUEST, "Phiên học này đã được sử dụng");
         }
 
+        userStatsSvc.recordStudyActivity(userId);
         return session;
     }
 

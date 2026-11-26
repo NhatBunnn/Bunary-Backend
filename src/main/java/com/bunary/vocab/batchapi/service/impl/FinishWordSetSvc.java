@@ -39,8 +39,8 @@ public class FinishWordSetSvc implements IFinishWordSetSvc {
         // Adjust user stats
         UserStatsParamDTO userStatsParamDTO = new UserStatsParamDTO();
         userStatsParamDTO.setLearnedWordSetsCount(1);
-        userStatsParamDTO.setPoint(10);
-        userStatsParamDTO.setSpark(20);
+        userStatsParamDTO.setPoint(30);
+        userStatsParamDTO.setSpark(10);
 
         this.userStatsSvc.adjust(userStatsParamDTO);
 

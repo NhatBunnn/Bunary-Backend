@@ -1,5 +1,6 @@
 package com.bunary.vocab.user.model;
 
+import java.time.LocalDate;
 import java.util.UUID;
 
 import com.bunary.vocab.common.model.base.BaseSoftDeleteEntity;
@@ -28,6 +29,7 @@ public class UserStats extends BaseSoftDeleteEntity {
     // Streak
     private int streak;
     private int max_streak;
+    private LocalDate lastStudyDate;
 
     // Relationship
     private UUID userId;

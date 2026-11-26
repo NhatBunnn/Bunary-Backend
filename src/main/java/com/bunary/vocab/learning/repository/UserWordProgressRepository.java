@@ -1,5 +1,6 @@
 package com.bunary.vocab.learning.repository;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -29,4 +30,13 @@ public interface UserWordProgressRepository extends JpaRepository<UserWordProgre
         @Param("wordSetId") Long wordSetId,
         @Param("reviewDate") LocalDate reviewDate
     );
+
+    long countByUserIdAndLastReviewedAtGreaterThanEqualAndLastReviewedAtLessThan(
+        UUID userId, Instant start, Instant end);
+
+    @Query("SELECT uwp.lastReviewedAt FROM UserWordProgress uwp WHERE uwp.user.id = :userId AND uwp.lastReviewedAt >= :start AND uwp.lastReviewedAt < :end")
+    List<Instant> findLastReviewedAtByUserAndPeriod(
+        @Param("userId") UUID userId,
+        @Param("start") Instant start,
+        @Param("end") Instant end);
 }

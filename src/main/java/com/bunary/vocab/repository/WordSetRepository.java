@@ -15,6 +15,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import com.bunary.vocab.model.WordSet;
+import com.bunary.vocab.model.enums.ModerationStatusEnum;
 import com.bunary.vocab.model.enums.VisibilityEnum;
 
 public interface WordSetRepository extends JpaRepository<WordSet, Long>, JpaSpecificationExecutor<WordSet> {
@@ -80,6 +81,22 @@ public interface WordSetRepository extends JpaRepository<WordSet, Long>, JpaSpec
         @EntityGraph(attributePaths = { "user" })
         @Query("SELECT ws FROM WordSet ws WHERE ws.id = :wordSetId")
         Optional<WordSet> findByIdWithUser(@Param("wordSetId") Long wordSetId);
+
+        @Query("""
+                        SELECT COUNT(ws.id)
+                        FROM WordSet ws
+                        WHERE ws.user.id = :userId
+                        AND ws.visibility = :visibility
+                        AND ws.moderationStatus = :moderationStatus
+                        AND ws.createdAt >= :start
+                        AND ws.createdAt < :end
+                        """)
+        long countApprovedPublicByUserAndPeriod(
+                        @Param("userId") UUID userId,
+                        @Param("visibility") VisibilityEnum visibility,
+                        @Param("moderationStatus") ModerationStatusEnum moderationStatus,
+                        @Param("start") Instant start,
+                        @Param("end") Instant end);
 
         @Query("""
                         SELECT COUNT(ws.id)

@@ -1,8 +1,11 @@
 package com.bunary.vocab.user.service.impl;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.bunary.vocab.code.ErrorCode;
 import com.bunary.vocab.exception.ApiException;
@@ -29,6 +32,40 @@ public class UserStatsSvc implements IUserStatsSvc {
 
     // util
     private final SecurityUtil securityUtil;
+
+    private static final ZoneId VN_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
+
+    @Override
+    @Transactional
+    public void recordStudyActivity(UUID userId) {
+        if (userId == null) {
+            return;
+        }
+        LocalDate today = LocalDate.now(VN_ZONE);
+        UserStats userStats = userStatsRepo.findFirstByUserId(userId)
+                .orElseGet(() -> {
+                    UserStats created = new UserStats();
+                    created.setUserId(userId);
+                    return created;
+                });
+
+        LocalDate lastStudy = userStats.getLastStudyDate();
+        if (today.equals(lastStudy)) {
+            return;
+        }
+
+        if (lastStudy != null && lastStudy.plusDays(1).equals(today)) {
+            userStats.setStreak(userStats.getStreak() + 1);
+        } else {
+            userStats.setStreak(1);
+        }
+
+        if (userStats.getStreak() > userStats.getMax_streak()) {
+            userStats.setMax_streak(userStats.getStreak());
+        }
+        userStats.setLastStudyDate(today);
+        userStatsRepo.save(userStats);
+    }
 
     @Override
     public UserStatsResDTO adjust(UserStatsParamDTO param) {
@@ -65,10 +102,15 @@ public class UserStatsSvc implements IUserStatsSvc {
 
         UUID userId = securityUtil.getCurrentUserId();
 
-        UserStats userStats = userStatsRepo.findByUserId(userId)
-                .orElseThrow(() -> new ApiException(ErrorCode.USER_NOT_FOUND));
+        UserStats userStats = userStatsRepo.findFirstByUserId(userId)
+                .orElseGet(() -> {
+                    UserStats empty = new UserStats();
+                    empty.setUserId(userId);
+                    return empty;
+                });
 
         UserStatsResDTO response = userStatsMapper.toResponseDto(userStats);
+        response.setStreak(resolveCurrentStreak(userStats, LocalDate.now(VN_ZONE)));
 
         Integer wordsetCreatedCount = this.wordSetRepo.findAllByCurrentUserId(userId);
         if (wordsetCreatedCount == null) {
@@ -78,6 +120,17 @@ public class UserStatsSvc implements IUserStatsSvc {
         response.setWordsetCreatedCount(wordsetCreatedCount);
 
         return response;
+    }
+
+    private int resolveCurrentStreak(UserStats userStats, LocalDate today) {
+        if (userStats == null || userStats.getLastStudyDate() == null) {
+            return 0;
+        }
+        LocalDate last = userStats.getLastStudyDate();
+        if (last.equals(today) || last.plusDays(1).equals(today)) {
+            return userStats.getStreak();
+        }
+        return 0;
     }
 
 }

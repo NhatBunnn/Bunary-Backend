@@ -78,17 +78,9 @@ public class AiUsageService implements IAiUsageService {
                 throw new ApiException(ErrorCode.INVALID_REQUEST);
         }
 
-        User user = userRepository.findById(userId).orElse(null);
-        long currentCrystal = user != null && user.getCrystalBalance() != null ? user.getCrystalBalance() : 0L;
-
-        // Fallback kiểm tra spark trong user_stats
-        UserStats userStats = userStatsRepo.findFirstByUserId(userId).orElse(null);
-        if (currentCrystal == 0 && userStats != null && userStats.getSpark() > 0) {
-            currentCrystal = userStats.getSpark();
-            if (user != null) {
-                user.setCrystalBalance(currentCrystal);
-            }
-        }
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ApiException(ErrorCode.USER_NOT_FOUND));
+        long currentCrystal = user.getCrystalBalance() != null ? user.getCrystalBalance() : 0L;
 
         if (currentCrystal < cost) {
             throw new ApiException(ErrorCode.INSUFFICIENT_CRYSTAL);
@@ -97,24 +89,17 @@ public class AiUsageService implements IAiUsageService {
         long newBalance = currentCrystal - cost;
 
         // Trừ Crystal trong users và lưu lịch sử giao dịch
-        if (user != null) {
-            user.setCrystalBalance(newBalance);
-            userRepository.save(user);
+        user.setCrystalBalance(newBalance);
+        userRepository.save(user);
 
-            CrystalTransaction tx = CrystalTransaction.builder()
-                    .user(user)
-                    .amount(-cost)
-                    .balanceAfter(newBalance)
-                    .type(CrystalTransactionType.UNLOCK_FEATURE)
-                    .description("Mua " + credits + " AI Credits")
-                    .build();
-            crystalTransactionRepo.save(tx);
-        }
-
-        if (userStats != null) {
-            userStats.setSpark((int) Math.min(Integer.MAX_VALUE, newBalance));
-            userStatsRepo.save(userStats);
-        }
+        CrystalTransaction tx = CrystalTransaction.builder()
+                .user(user)
+                .amount(-cost)
+                .balanceAfter(newBalance)
+                .type(CrystalTransactionType.UNLOCK_FEATURE)
+                .description("Mua " + credits + " AI Credits")
+                .build();
+        crystalTransactionRepo.save(tx);
 
         // Cộng AI Credits
         UserAiUsage usage = getOrInitUsage(userId);
@@ -341,9 +326,7 @@ public class AiUsageService implements IAiUsageService {
     private AiUsageResDTO buildUsageResponse(UserAiUsage usage, UUID userId) {
         long crystal = userRepository.findById(userId)
                 .map(u -> u.getCrystalBalance() != null ? u.getCrystalBalance() : 0L)
-                .orElseGet(() -> (long) userStatsRepo.findFirstByUserId(userId)
-                        .map(UserStats::getSpark)
-                        .orElse(0));
+                .orElse(0L);
 
         int freeRemaining = Math.max(0, usage.getDailyLimit() - usage.getDailyUsed());
         int totalAvailable = freeRemaining + usage.getBonusCredits();

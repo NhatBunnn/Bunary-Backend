@@ -1,6 +1,7 @@
 package com.bunary.vocab.learning.repository;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -24,4 +25,21 @@ public interface LearningSessionRepository extends JpaRepository<LearningSession
                      @Param("id") UUID id,
                      @Param("userId") UUID userId,
                      @Param("usedAt") Instant usedAt);
+
+       long countByUserIdAndUsedTrueAndUsedAtGreaterThanEqualAndUsedAtLessThan(
+                     UUID userId, Instant start, Instant end);
+
+       @Query("SELECT COUNT(DISTINCT s.wordSet.id) FROM LearningSession s " +
+                     "WHERE s.user.id = :userId AND s.used = true AND s.usedAt >= :start AND s.usedAt < :end")
+       long countDistinctWordSetByUserAndPeriod(
+                     @Param("userId") UUID userId,
+                     @Param("start") Instant start,
+                     @Param("end") Instant end);
+
+       @Query("SELECT s.usedAt FROM LearningSession s " +
+                     "WHERE s.user.id = :userId AND s.used = true AND s.usedAt >= :start AND s.usedAt < :end")
+       List<Instant> findUsedAtByUserAndPeriod(
+                     @Param("userId") UUID userId,
+                     @Param("start") Instant start,
+                     @Param("end") Instant end);
 }

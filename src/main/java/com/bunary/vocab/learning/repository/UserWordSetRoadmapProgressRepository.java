@@ -1,5 +1,6 @@
 package com.bunary.vocab.learning.repository;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -30,4 +31,7 @@ public interface UserWordSetRoadmapProgressRepository extends JpaRepository<User
         @Param("wordSetId") Long wordSetId,
         Pageable pageable
     );
+
+    long countByUserIdAndIsMasteredTrueAndMasteredAtGreaterThanEqualAndMasteredAtLessThan(
+        UUID userId, Instant start, Instant end);
 }
