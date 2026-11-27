@@ -12,10 +12,20 @@ import lombok.*;
 public class UserStatsTotalResDTO {
     // Learning stats
     private int learnedWordSetsCount;
+    private long learnedWordsCount;
+    private long masteredWordsCount;
+    private long learningWordsCount;
+    private long unlearnedWordsCount;
+    private long dueReviewCount;
+    private long todayReviewedWordsCount;
     private int wordsetCreatedCount;
 
     // Points & rewards
     private int point;
     private int spark;
+
+    // Streak
+    private int streak;
+    private int maxStreak;
 
 }

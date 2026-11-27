@@ -75,7 +75,6 @@ public class StreakBadgeService implements IStreakBadgeService {
         reward.setPoint(badgeCode.getRewardXp());
         reward.setSpark(badgeCode.getRewardSpark());
         userStatsSvc.adjust(reward);
-        userStatDailySvc.adjust(reward);
 
         return buildBadgesResponse(userId);
     }

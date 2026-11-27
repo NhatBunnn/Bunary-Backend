@@ -22,6 +22,10 @@ public interface UserWordProgressRepository extends JpaRepository<UserWordProgre
 
     long countByUserIdAndWord_WordSet_IdAndStatus(UUID userId, Long wordSetId, MemoryStatusEnum status);
 
+    long countByUserIdAndStatus(UUID userId, MemoryStatusEnum status);
+
+    long countByUserIdAndNextReviewDateLessThanEqual(UUID userId, LocalDate reviewDate);
+
     long countByUserIdAndWord_WordSet_Id(UUID userId, Long wordSetId);
 
     @Query("SELECT uwp FROM UserWordProgress uwp WHERE uwp.user.id = :userId AND uwp.word.wordSet.id = :wordSetId AND uwp.nextReviewDate <= :reviewDate ORDER BY uwp.nextReviewDate ASC")

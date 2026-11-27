@@ -14,6 +14,11 @@ public class UserStatsResDTO {
 
     // Learning stats
     private int learnedWordSetsCount;
+    private long learnedWordsCount;
+    private long learningWordsCount;
+    private long unlearnedWordsCount;
+    private long dueReviewCount;
+    private long todayReviewedWordsCount;
     private int wordsetCreatedCount;
 
     // Points & rewards

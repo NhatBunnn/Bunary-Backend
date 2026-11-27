@@ -43,6 +43,7 @@ public class FinishWordSetSvc implements IFinishWordSetSvc {
         userStatsParamDTO.setSpark(10);
 
         this.userStatsSvc.adjust(userStatsParamDTO);
+        this.userStatsSvc.recordStudyActivity(this.securityUtil.getCurrentUserId());
 
         // Update daily
         this.userWsDailySvc.adjust(userStatsParamDTO);

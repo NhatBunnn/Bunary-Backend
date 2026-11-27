@@ -16,6 +16,7 @@ public interface UserStatDailyRepo extends JpaRepository<UserStatDaily, Long> {
             SELECT *
             FROM user_stat_daily
             WHERE user_id = :userId
+              AND deleted_at IS NULL
             ORDER BY created_at DESC
             LIMIT 1
             """, nativeQuery = true)

@@ -94,7 +94,6 @@ public class QuestService implements IQuestService {
         rewardParam.setSpark(questCode.getRewardSpark());
         rewardParam.setPoint(questCode.getRewardXp());
         userStatsSvc.adjust(rewardParam);
-        userStatDailySvc.adjust(rewardParam);
 
         return buildOverview(userId);
     }

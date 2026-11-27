@@ -14,6 +14,7 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 
 import com.bunary.vocab.learning.repository.UserStatDailyRepo;
+import com.bunary.vocab.learning.repository.UserWordProgressRepository;
 import com.bunary.vocab.model.User;
 import com.bunary.vocab.model.WordSet;
 import com.bunary.vocab.repository.WordSetRepository;
@@ -26,6 +27,7 @@ import com.bunary.vocab.user.dto.response.UserStatsTotalResDTO;
 import com.bunary.vocab.user.dto.response.enums.StatsPeriodEnum;
 import com.bunary.vocab.user.model.UserStatDaily;
 import com.bunary.vocab.user.service.IUserStatDailySvc;
+import com.bunary.vocab.user.service.IUserStatsSvc;
 
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
@@ -36,6 +38,10 @@ public class UserStatDailySvc implements IUserStatDailySvc {
     // Repository
     private final UserStatDailyRepo userStatDailyRepo;
     private final WordSetRepository wordSetRepo;
+    private final UserWordProgressRepository userWordProgressRepo;
+
+    // Service
+    private final IUserStatsSvc userStatsSvc;
 
     // Mapper
 
@@ -105,7 +111,7 @@ public class UserStatDailySvc implements IUserStatDailySvc {
 
         // Get today
         LocalDate today = LocalDate.now(currentZone);
-        LocalDate start = today.minusDays(1);
+        LocalDate start = today;
 
         Instant startInstant = start
                 .atStartOfDay(currentZone)
@@ -137,28 +143,38 @@ public class UserStatDailySvc implements IUserStatDailySvc {
             userStatDaily.setSpark(0);
         }
 
-        // Count word set
-        Integer learnedWordSetsCount = this.wordSetRepo.countByUserIdAndPeriod(currUserId, startInstant, endInstant);
-
-        if (learnedWordSetsCount == null) {
-            userStatDaily.setLearnedWordSetsCount(0);
-        }
+        // Count created word sets and reviewed words today
+        Integer wordsetCreatedCountRaw = this.wordSetRepo.countByUserIdAndPeriod(currUserId, startInstant, endInstant);
+        int wordsetCreatedCount = wordsetCreatedCountRaw != null ? wordsetCreatedCountRaw : 0;
+        long learnedWordsCount = this.userWordProgressRepo
+                .countByUserIdAndLastReviewedAtGreaterThanEqualAndLastReviewedAtLessThan(
+                        currUserId, startInstant, endInstant);
+        UserStatsResDTO currentUserStats = this.userStatsSvc.findByCurrentUser();
 
         // Return
         return UserStatDailyResDTO.builder()
                 .period(StatsPeriodEnum.TODAY)
                 .total(UserStatsTotalResDTO.builder()
                         .learnedWordSetsCount(userStatDaily.getLearnedWordSetsCount())
-                        .wordsetCreatedCount(learnedWordSetsCount)
+                        .learnedWordsCount(learnedWordsCount)
+                        .masteredWordsCount(currentUserStats.getLearnedWordsCount())
+                        .learningWordsCount(currentUserStats.getLearningWordsCount())
+                        .unlearnedWordsCount(currentUserStats.getUnlearnedWordsCount())
+                        .dueReviewCount(currentUserStats.getDueReviewCount())
+                        .todayReviewedWordsCount(currentUserStats.getTodayReviewedWordsCount())
+                        .wordsetCreatedCount(wordsetCreatedCount)
                         .point(userStatDaily.getPoint())
                         .spark(userStatDaily.getSpark())
+                        .streak(currentUserStats.getStreak())
+                        .maxStreak(Math.max(currentUserStats.getStreak(), currentUserStats.getMax_streak()))
                         .build())
                 .chart(
                         List.of(
                                 UserStatsChartResDTO.builder()
                                         .date(today)
                                         .learnedWordSetsCount(userStatDaily.getLearnedWordSetsCount())
-                                        .wordsetCreatedCount(learnedWordSetsCount.intValue())
+                                        .learnedWordsCount(learnedWordsCount)
+                                        .wordsetCreatedCount(wordsetCreatedCount)
                                         .point(userStatDaily.getPoint())
                                         .spark(userStatDaily.getSpark())
                                         .build()))
@@ -187,15 +203,23 @@ public class UserStatDailySvc implements IUserStatDailySvc {
                 .findByUserIdAndPeriod(currUserId, startInstant, endInstant);
 
         List<WordSet> wordSetList = this.wordSetRepo.findByUserIdAndPeriod(currUserId, startInstant, endInstant);
+        List<Instant> reviewedInstants = this.userWordProgressRepo
+                .findLastReviewedAtByUserAndPeriod(currUserId, startInstant, endInstant);
 
         // Chart
         Map<LocalDate, UserStatDaily> userStatDailyMap = new HashMap<>();
         Map<LocalDate, Integer> wordSetMap = new HashMap<>();
+        Map<LocalDate, Long> learnedWordsMap = new HashMap<>();
 
         for (UserStatDaily userStatDaily : userStatDailyList) {
-            userStatDailyMap.put(
-                    userStatDaily.getCreatedAt().atZone(currentZone).toLocalDate(),
-                    userStatDaily);
+            LocalDate date = userStatDaily.getCreatedAt().atZone(currentZone).toLocalDate();
+            userStatDailyMap.merge(date, userStatDaily, (existing, incoming) -> {
+                existing.setLearnedWordSetsCount(
+                        existing.getLearnedWordSetsCount() + incoming.getLearnedWordSetsCount());
+                existing.setPoint(existing.getPoint() + incoming.getPoint());
+                existing.setSpark(existing.getSpark() + incoming.getSpark());
+                return existing;
+            });
         }
 
         for (WordSet wordSet : wordSetList) {
@@ -206,6 +230,14 @@ public class UserStatDailySvc implements IUserStatDailySvc {
             wordSetMap.merge(date, 1, (old, val) -> old + val);
         }
 
+        for (Instant reviewedAt : reviewedInstants) {
+            if (reviewedAt == null) {
+                continue;
+            }
+            LocalDate date = reviewedAt.atZone(currentZone).toLocalDate();
+            learnedWordsMap.merge(date, 1L, Long::sum);
+        }
+
         List<UserStatsChartResDTO> userStatsChartResDTOList = new ArrayList<>();
 
         for (int i = 0; i < days; i++) {
@@ -213,6 +245,7 @@ public class UserStatDailySvc implements IUserStatDailySvc {
 
             UserStatDaily userStatDaily = userStatDailyMap.get(date);
             int wordSetCount = wordSetMap.getOrDefault(date, 0);
+            long learnedWordsCount = learnedWordsMap.getOrDefault(date, 0L);
 
             if (userStatDaily == null) {
                 userStatDaily = new UserStatDaily();
@@ -224,6 +257,7 @@ public class UserStatDailySvc implements IUserStatDailySvc {
             userStatsChartResDTOList.add(UserStatsChartResDTO.builder()
                     .date(date)
                     .learnedWordSetsCount(userStatDaily.getLearnedWordSetsCount())
+                    .learnedWordsCount(learnedWordsCount)
                     .wordsetCreatedCount(wordSetCount)
                     .point(userStatDaily.getPoint())
                     .spark(userStatDaily.getSpark())
@@ -232,6 +266,7 @@ public class UserStatDailySvc implements IUserStatDailySvc {
 
         // total
         int learnedWordSetsCount = 0;
+        long learnedWordsCount = 0;
         int wordsetCreatedCount = 0;
         int point = 0;
         int spark = 0;
@@ -239,19 +274,30 @@ public class UserStatDailySvc implements IUserStatDailySvc {
         for (UserStatsChartResDTO userStatsChartResDTO : userStatsChartResDTOList) {
 
             learnedWordSetsCount += userStatsChartResDTO.getLearnedWordSetsCount();
+            learnedWordsCount += userStatsChartResDTO.getLearnedWordsCount();
             wordsetCreatedCount += userStatsChartResDTO.getWordsetCreatedCount();
             point += userStatsChartResDTO.getPoint();
             spark += userStatsChartResDTO.getSpark();
 
         }
 
+        UserStatsResDTO currentUserStats = this.userStatsSvc.findByCurrentUser();
+
         return UserStatDailyResDTO.builder()
                 .period(period)
                 .total(UserStatsTotalResDTO.builder()
                         .learnedWordSetsCount(learnedWordSetsCount)
+                        .learnedWordsCount(learnedWordsCount)
+                        .masteredWordsCount(currentUserStats.getLearnedWordsCount())
+                        .learningWordsCount(currentUserStats.getLearningWordsCount())
+                        .unlearnedWordsCount(currentUserStats.getUnlearnedWordsCount())
+                        .dueReviewCount(currentUserStats.getDueReviewCount())
+                        .todayReviewedWordsCount(currentUserStats.getTodayReviewedWordsCount())
                         .wordsetCreatedCount(wordsetCreatedCount)
                         .point(point)
                         .spark(spark)
+                        .streak(currentUserStats.getStreak())
+                        .maxStreak(Math.max(currentUserStats.getStreak(), currentUserStats.getMax_streak()))
                         .build())
                 .chart(userStatsChartResDTOList)
                 .build();

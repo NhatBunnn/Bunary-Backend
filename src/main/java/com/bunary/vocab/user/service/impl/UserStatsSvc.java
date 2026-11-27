@@ -1,5 +1,6 @@
 package com.bunary.vocab.user.service.impl;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.UUID;
@@ -9,6 +10,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.bunary.vocab.code.ErrorCode;
 import com.bunary.vocab.exception.ApiException;
+import com.bunary.vocab.learning.model.enums.MemoryStatusEnum;
+import com.bunary.vocab.learning.repository.UserWordProgressRepository;
 import com.bunary.vocab.repository.WordSetRepository;
 import com.bunary.vocab.security.SecurityUtil;
 import com.bunary.vocab.user.dto.internal.UserStatsParamDTO;
@@ -26,6 +29,7 @@ public class UserStatsSvc implements IUserStatsSvc {
     // Repository
     private final UserStatsRepo userStatsRepo;
     private final WordSetRepository wordSetRepo;
+    private final UserWordProgressRepository userWordProgressRepo;
 
     // Mapper
     private final UserStatsMapper userStatsMapper;
@@ -72,7 +76,7 @@ public class UserStatsSvc implements IUserStatsSvc {
 
         UUID userId = securityUtil.getCurrentUserId();
 
-        UserStats userStats = userStatsRepo.findByUserId(userId)
+        UserStats userStats = userStatsRepo.findFirstByUserId(userId)
                 .orElse(null);
 
         if (userStats == null) {
@@ -117,7 +121,18 @@ public class UserStatsSvc implements IUserStatsSvc {
             wordsetCreatedCount = 0;
         }
 
+        LocalDate today = LocalDate.now(VN_ZONE);
+        Instant startOfToday = today.atStartOfDay(VN_ZONE).toInstant();
+        Instant endOfToday = today.plusDays(1).atStartOfDay(VN_ZONE).toInstant();
+
         response.setWordsetCreatedCount(wordsetCreatedCount);
+        response.setLearnedWordsCount(userWordProgressRepo.countByUserIdAndStatus(userId, MemoryStatusEnum.LEARNED));
+        response.setLearningWordsCount(userWordProgressRepo.countByUserIdAndStatus(userId, MemoryStatusEnum.LEARNING));
+        response.setUnlearnedWordsCount(userWordProgressRepo.countByUserIdAndStatus(userId, MemoryStatusEnum.UNLEARNED));
+        response.setDueReviewCount(userWordProgressRepo.countByUserIdAndNextReviewDateLessThanEqual(userId, today));
+        response.setTodayReviewedWordsCount(
+                userWordProgressRepo.countByUserIdAndLastReviewedAtGreaterThanEqualAndLastReviewedAtLessThan(
+                        userId, startOfToday, endOfToday));
 
         return response;
     }

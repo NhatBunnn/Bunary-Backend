@@ -12,6 +12,7 @@ import lombok.*;
 public class UserStatsChartResDTO {
     // Learning stats
     private int learnedWordSetsCount;
+    private long learnedWordsCount;
     private int wordsetCreatedCount;
 
     // Points & rewards
