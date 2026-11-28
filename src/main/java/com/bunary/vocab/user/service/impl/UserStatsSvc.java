@@ -12,6 +12,7 @@ import com.bunary.vocab.code.ErrorCode;
 import com.bunary.vocab.exception.ApiException;
 import com.bunary.vocab.learning.model.enums.MemoryStatusEnum;
 import com.bunary.vocab.learning.repository.UserWordProgressRepository;
+import com.bunary.vocab.leaderboard.service.ILeaderboardService;
 import com.bunary.vocab.repository.WordSetRepository;
 import com.bunary.vocab.security.SecurityUtil;
 import com.bunary.vocab.user.dto.internal.UserStatsParamDTO;
@@ -36,6 +37,7 @@ public class UserStatsSvc implements IUserStatsSvc {
 
     // util
     private final SecurityUtil securityUtil;
+    private final ILeaderboardService leaderboardService;
 
     private static final ZoneId VN_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
 
@@ -69,6 +71,7 @@ public class UserStatsSvc implements IUserStatsSvc {
         }
         userStats.setLastStudyDate(today);
         userStatsRepo.save(userStats);
+        leaderboardService.onUserStatsUpdated(userId, 0);
     }
 
     @Override
@@ -95,6 +98,7 @@ public class UserStatsSvc implements IUserStatsSvc {
         // Chưa làm
 
         userStatsRepo.save(userStats);
+        leaderboardService.onUserStatsUpdated(userId, param.getPoint());
 
         UserStatsResDTO userStatsResDTO = userStatsMapper.toResponseDto(userStats);
 

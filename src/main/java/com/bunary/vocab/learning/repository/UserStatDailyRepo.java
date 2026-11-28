@@ -35,4 +35,16 @@ public interface UserStatDailyRepo extends JpaRepository<UserStatDaily, Long> {
             @Param("start") Instant start,
             @Param("end") Instant end);
 
+    @Query("""
+                SELECT u.user.id, SUM(u.point), SUM(u.learnedWordSetsCount)
+                FROM UserStatDaily u
+                WHERE u.deletedAt IS NULL
+                    AND u.createdAt >= :start
+                    AND u.createdAt < :end
+                GROUP BY u.user.id
+            """)
+    List<Object[]> sumMonthlyStatsByUser(
+            @Param("start") Instant start,
+            @Param("end") Instant end);
+
 }

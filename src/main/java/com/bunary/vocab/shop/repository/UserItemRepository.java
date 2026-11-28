@@ -21,6 +21,8 @@ public interface UserItemRepository extends JpaRepository<UserItem, Long> {
 
     Optional<UserItem> findByUserIdAndShopItem_Id(UUID userId, UUID shopItemId);
 
+    Optional<UserItem> findByUserIdAndShopItem_Code(UUID userId, String code);
+
     @Modifying
     @Query("UPDATE UserItem ui SET ui.equipped = false WHERE ui.userId = :userId AND ui.shopItem.category = :category AND ui.equipped = true")
     void unequipAllByCategory(@Param("userId") UUID userId, @Param("category") ShopCategory category);

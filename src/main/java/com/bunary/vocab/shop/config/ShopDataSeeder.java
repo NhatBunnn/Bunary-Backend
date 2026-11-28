@@ -22,6 +22,11 @@ public class ShopDataSeeder implements CommandLineRunner {
     @Override
     public void run(String... args) {
         if (shopItemRepo.count() > 0) {
+            if (shopItemRepo.findByCode("pwr-rank-shield").isEmpty()) {
+                shopItemRepo.save(item("pwr-rank-shield", "Rank Shield (x1)",
+                        "Tự động bảo vệ bậc giải đấu nếu bạn rơi vào khu vực giáng hạng cuối tuần.",
+                        ShopCategory.POWERUP, ItemRarity.RARE, CurrencyType.SPARK, 300, "shield", true));
+            }
             return;
         }
 
@@ -51,7 +56,10 @@ public class ShopDataSeeder implements CommandLineRunner {
                 item("pwr-freeze", "Streak Freeze (x1)", "Tự động bảo vệ chuỗi ngày học nếu bạn lỡ quên ôn tập 1 ngày.",
                         ShopCategory.POWERUP, ItemRarity.COMMON, CurrencyType.SPARK, 200, "shield", true),
                 item("pwr-xp", "Double XP (24h)", "Nhân đôi điểm XP nhận được trong vòng 24 giờ khi học từ vựng.",
-                        ShopCategory.POWERUP, ItemRarity.RARE, CurrencyType.SPARK, 300, "zap", true)
+                        ShopCategory.POWERUP, ItemRarity.RARE, CurrencyType.SPARK, 300, "zap", true),
+                item("pwr-rank-shield", "Rank Shield (x1)",
+                        "Tự động bảo vệ bậc giải đấu nếu bạn rơi vào khu vực giáng hạng cuối tuần.",
+                        ShopCategory.POWERUP, ItemRarity.RARE, CurrencyType.SPARK, 300, "shield", true)
         );
 
         shopItemRepo.saveAll(defaults);
