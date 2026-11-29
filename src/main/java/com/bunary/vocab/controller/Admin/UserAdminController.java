@@ -2,12 +2,17 @@ package com.bunary.vocab.controller.Admin;
 
 import java.time.LocalDateTime;
 import java.util.Map;
+import java.util.UUID;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -32,7 +37,7 @@ public class UserAdminController {
             @RequestParam(required = false) Map<String, String> params,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
-            @RequestParam(defaultValue = "id,asc") String[] sort) throws Exception {
+            @RequestParam(defaultValue = "createdAt,desc") String[] sort) throws Exception {
 
         Pageable pageable = PageableUtil.createPageable(page, size, sort);
 
@@ -41,10 +46,38 @@ public class UserAdminController {
         return ResponseEntity.ok()
                 .body(SuccessReponseDTO.builder()
                         .timestamp(LocalDateTime.now())
-                        .statusCode(202)
+                        .statusCode(200)
                         .message("Users retrieved successfully")
                         .data(result.getContent())
                         .pagination(new PageResponseDTO(result))
+                        .build());
+    }
+
+    @PutMapping("/users/{id}/toggle-admin")
+    public ResponseEntity<?> toggleAdminRole(@PathVariable UUID id) {
+        UserResponseDTO updated = this.userAdminService.toggleAdminRole(id);
+        return ResponseEntity.ok()
+                .body(SuccessReponseDTO.builder()
+                        .timestamp(LocalDateTime.now())
+                        .statusCode(200)
+                        .message("User role updated successfully")
+                        .data(updated)
+                        .build());
+    }
+
+    @PatchMapping("/users/{id}/crystal")
+    public ResponseEntity<?> adjustCrystal(
+            @PathVariable UUID id,
+            @RequestBody Map<String, Object> body) {
+        int amount = Integer.parseInt(String.valueOf(body.getOrDefault("amount", 0)));
+        String reason = body.get("reason") != null ? String.valueOf(body.get("reason")) : "";
+        UserResponseDTO updated = this.userAdminService.adjustCrystal(id, amount, reason);
+        return ResponseEntity.ok()
+                .body(SuccessReponseDTO.builder()
+                        .timestamp(LocalDateTime.now())
+                        .statusCode(200)
+                        .message("Crystal balance adjusted successfully")
+                        .data(updated)
                         .build());
     }
 }
