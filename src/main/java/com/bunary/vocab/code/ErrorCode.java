@@ -48,8 +48,13 @@ public enum ErrorCode {
     POST_NOT_FOUND(404, "POST_NOT_FOUND", "Post not found"),
     POST_MAX_3_IMAGES_EXCEEDED(400, "POST_MAX_IMAGES_EXCEEDED", "A post can have at most 3 images"),
 
-    // Cloudinary
+    // Cloudinary / Media
     UPLOAD_FAILED(500, "UPLOAD_FAILED", "Upload failed"),
+    INVALID_IMAGE_FILE(400, "INVALID_IMAGE_FILE", "File tải lên không phải là hình ảnh hợp lệ"),
+    IMAGE_TOO_LARGE(400, "IMAGE_TOO_LARGE", "Dung lượng hình ảnh vượt quá giới hạn cho phép"),
+    IMAGE_DIMENSIONS_EXCEEDED(400, "IMAGE_DIMENSIONS_EXCEEDED", "Kích thước hình ảnh vượt quá giới hạn cho phép"),
+    IMAGE_PROCESSING_FAILED(500, "IMAGE_PROCESSING_FAILED", "Không thể xử lý hình ảnh"),
+    MEDIA_NOT_FOUND(404, "MEDIA_NOT_FOUND", "Không tìm thấy hình ảnh"),
 
     // Otp
     OTP_LOCKED(429, "OTP_LOCKED", "Too many verification attempts"),
@@ -84,7 +89,8 @@ public enum ErrorCode {
     // WordSet Moderation
     WORDSET_MODERATION_INVALID(400, "WORDSET_MODERATION_INVALID", "Bộ từ vựng chưa đạt yêu cầu kiểm duyệt cơ bản!"),
     WORDSET_RESUBMIT_COOLDOWN(429, "WORDSET_RESUBMIT_COOLDOWN", "Vui lòng đợi 30 giây trước khi gửi duyệt lại!"),
-    WORDSET_MODERATION_NOT_ALLOWED(400, "WORDSET_MODERATION_NOT_ALLOWED", "Bộ từ vựng hiện không ở trạng thái có thể gửi duyệt lại!");
+    WORDSET_MODERATION_NOT_ALLOWED(400, "WORDSET_MODERATION_NOT_ALLOWED",
+            "Bộ từ vựng hiện không ở trạng thái có thể gửi duyệt lại!");
 
     private final int code;
     private final String errorCode;

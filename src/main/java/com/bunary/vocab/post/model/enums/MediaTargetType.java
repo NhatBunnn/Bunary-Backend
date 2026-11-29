@@ -2,5 +2,10 @@ package com.bunary.vocab.post.model.enums;
 
 public enum MediaTargetType {
     POST,
-    COMMENT
+    COMMENT,
+    USER,
+    PROFILE,
+    WORD_SET,
+    BUN_SNAP,
+    OTHER
 }

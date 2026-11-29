@@ -18,13 +18,13 @@ import com.bunary.vocab.code.ErrorCode;
 import com.bunary.vocab.dto.reponse.UserResponseDTO;
 import com.bunary.vocab.dto.request.UserRequestDTO;
 import com.bunary.vocab.mapper.UserMapper;
+import com.bunary.vocab.media.service.AvatarMediaService;
 import com.bunary.vocab.exception.ApiException;
 import com.bunary.vocab.model.User;
 import com.bunary.vocab.profile.dto.response.ProfileResDTO;
 import com.bunary.vocab.profile.mapper.ProfileMapper;
 import com.bunary.vocab.repository.UserRepository;
 import com.bunary.vocab.security.SecurityUtil;
-import com.bunary.vocab.service.CloudinaryService.CloudinaryService;
 import com.bunary.vocab.user.model.Friendship;
 import com.bunary.vocab.user.model.enums.FriendshipStatusEnum;
 import com.bunary.vocab.user.repository.FriendshipRepo;
@@ -42,7 +42,7 @@ public class UserService implements IUserService {
     private final UserMapper userMapper;
     private final ProfileMapper profileMapper;
 
-    private final CloudinaryService cloudinaryService;
+    private final AvatarMediaService avatarMediaService;
     private final SecurityUtil securityUtil;
 
     @Override
@@ -111,9 +111,15 @@ public class UserService implements IUserService {
     }
 
     @Override
+    @Transactional
     public UserResponseDTO updateUser(String userId, UserRequestDTO userDTO, MultipartFile avatarFile) {
+        UUID targetUserId = UUID.fromString(userId);
+        UUID currentUserId = this.securityUtil.getCurrentUserId();
+        if (!currentUserId.equals(targetUserId) && !this.securityUtil.hasRole("ROLE_ADMIN")) {
+            throw new ApiException(ErrorCode.FORBIDDEN);
+        }
 
-        User user = this.userRepository.findById(UUID.fromString(userId))
+        User user = this.userRepository.findById(targetUserId)
                 .orElseThrow(() -> new ApiException(ErrorCode.ID_NOT_FOUND));
 
         if (userDTO.getFirstName() != null) {
@@ -124,8 +130,9 @@ public class UserService implements IUserService {
             user.setLastName(userDTO.getLastName());
         }
 
-        String url = cloudinaryService.uploadFile(avatarFile);
-        user.setAvatar(url);
+        if (avatarFile != null && !avatarFile.isEmpty()) {
+            this.avatarMediaService.replaceUserAvatar(user, avatarFile);
+        }
 
         if (userDTO.getAddress() != null) {
             user.setAddress(userDTO.getAddress());

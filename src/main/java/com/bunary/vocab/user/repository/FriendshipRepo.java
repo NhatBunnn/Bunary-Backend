@@ -1,5 +1,6 @@
 package com.bunary.vocab.user.repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -8,6 +9,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import com.bunary.vocab.user.model.Friendship;
 
@@ -35,4 +37,14 @@ public interface FriendshipRepo extends JpaRepository<Friendship, Long> {
                         (f.addressee.id = :requesterId AND f.requester.id = :addresseeId)
                         """)
         Optional<Friendship> findBetween(UUID addresseeId, UUID requesterId);
+
+        @Query("""
+                        SELECT f
+                        FROM Friendship f
+                        JOIN FETCH f.requester
+                        JOIN FETCH f.addressee
+                        WHERE (f.requester.id = :userId OR f.addressee.id = :userId)
+                        AND f.friendshipStatus = 'ACCEPTED'
+                        """)
+        List<Friendship> findAllAcceptedByUserId(@Param("userId") UUID userId);
 }
