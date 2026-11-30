@@ -2,7 +2,7 @@ package com.bunary.vocab.learning.dto.response;
 
 import java.time.Instant;
 
-import com.bunary.vocab.dto.reponse.WordSetReponseDTO;
+import com.bunary.vocab.wordset.dto.response.WordSetReponseDTO;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

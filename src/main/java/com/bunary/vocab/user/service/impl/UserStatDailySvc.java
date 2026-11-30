@@ -15,9 +15,9 @@ import org.springframework.stereotype.Service;
 
 import com.bunary.vocab.learning.repository.UserStatDailyRepo;
 import com.bunary.vocab.learning.repository.UserWordProgressRepository;
-import com.bunary.vocab.model.User;
-import com.bunary.vocab.model.WordSet;
-import com.bunary.vocab.repository.WordSetRepository;
+import com.bunary.vocab.user.model.User;
+import com.bunary.vocab.wordset.model.WordSet;
+import com.bunary.vocab.wordset.repository.WordSetRepository;
 import com.bunary.vocab.security.SecurityUtil;
 import com.bunary.vocab.user.dto.internal.UserStatsParamDTO;
 import com.bunary.vocab.user.dto.response.UserStatDailyResDTO;

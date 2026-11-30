@@ -14,17 +14,17 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import com.bunary.vocab.code.ErrorCode;
-import com.bunary.vocab.dto.reponse.WordSetReponseDTO;
+import com.bunary.vocab.wordset.dto.response.WordSetReponseDTO;
 import com.bunary.vocab.exception.ApiException;
 import com.bunary.vocab.learning.dto.response.UserWsRecentResDTO;
 import com.bunary.vocab.learning.mapper.UserWsRecentMapper;
 import com.bunary.vocab.learning.model.UserWordSetRecent;
 import com.bunary.vocab.learning.repository.UserWsRecentRepo;
 import com.bunary.vocab.learning.service.IUserWsRecentSvc;
-import com.bunary.vocab.mapper.WordSetMapper;
-import com.bunary.vocab.model.User;
-import com.bunary.vocab.model.WordSet;
-import com.bunary.vocab.repository.WordSetRepository;
+import com.bunary.vocab.wordset.mapper.WordSetMapper;
+import com.bunary.vocab.user.model.User;
+import com.bunary.vocab.wordset.model.WordSet;
+import com.bunary.vocab.wordset.repository.WordSetRepository;
 import com.bunary.vocab.security.SecurityUtil;
 
 import jakarta.persistence.criteria.Join;

@@ -2,7 +2,7 @@ package com.bunary.vocab.notification.dto.response;
 
 import java.util.List;
 
-import com.bunary.vocab.dto.reponse.PageResponseDTO;
+import com.bunary.vocab.common.dto.response.PageResponseDTO;
 
 import lombok.*;
 

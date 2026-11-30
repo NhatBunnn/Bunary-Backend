@@ -10,10 +10,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.bunary.vocab.code.ErrorCode;
-import com.bunary.vocab.dto.reponse.UserResponseDTO;
+import com.bunary.vocab.user.dto.response.UserResponseDTO;
 import com.bunary.vocab.exception.ApiException;
-import com.bunary.vocab.mapper.UserMapper;
-import com.bunary.vocab.model.User;
+import com.bunary.vocab.user.mapper.UserMapper;
+import com.bunary.vocab.user.model.User;
 import com.bunary.vocab.post.dto.request.PostReqDTO;
 import com.bunary.vocab.post.dto.response.MediaResDTO;
 import com.bunary.vocab.post.dto.response.PostResDTO;
@@ -26,7 +26,7 @@ import com.bunary.vocab.post.repository.MediaRepo;
 import com.bunary.vocab.post.repository.PostRepo;
 import com.bunary.vocab.post.service.IMediaSvc;
 import com.bunary.vocab.post.service.IPostSvc;
-import com.bunary.vocab.repository.UserRepository;
+import com.bunary.vocab.user.repository.UserRepository;
 import com.bunary.vocab.security.SecurityUtil;
 
 import lombok.AllArgsConstructor;

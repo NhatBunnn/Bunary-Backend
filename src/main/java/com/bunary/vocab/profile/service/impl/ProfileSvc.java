@@ -11,7 +11,7 @@ import com.bunary.vocab.profile.mapper.ProfileMapper;
 import com.bunary.vocab.profile.model.Profile;
 import com.bunary.vocab.profile.repository.ProfileRepo;
 import com.bunary.vocab.profile.service.IProfileSvc;
-import com.bunary.vocab.repository.UserRepository;
+import com.bunary.vocab.user.repository.UserRepository;
 import com.bunary.vocab.security.SecurityUtil;
 
 import lombok.AllArgsConstructor;

@@ -12,8 +12,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.bunary.vocab.code.ErrorCode;
 import com.bunary.vocab.exception.ApiException;
-import com.bunary.vocab.model.User;
-import com.bunary.vocab.repository.UserRepository;
+import com.bunary.vocab.user.model.User;
+import com.bunary.vocab.user.repository.UserRepository;
 import com.bunary.vocab.security.SecurityUtil;
 import com.bunary.vocab.shop.dto.response.ShopOverviewResDTO;
 import com.bunary.vocab.shop.dto.response.ShopOverviewResDTO.ShopItemResDTO;

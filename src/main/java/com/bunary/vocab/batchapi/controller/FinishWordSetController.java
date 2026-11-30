@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.bunary.vocab.batchapi.dto.request.FinishWordSetReqDTO;
 import com.bunary.vocab.batchapi.dto.response.FinishWordSetResDTO;
 import com.bunary.vocab.batchapi.service.IFinishWordSetSvc;
-import com.bunary.vocab.dto.SuccessReponseDTO;
+import com.bunary.vocab.common.dto.SuccessReponseDTO;
 
 import lombok.AllArgsConstructor;
 

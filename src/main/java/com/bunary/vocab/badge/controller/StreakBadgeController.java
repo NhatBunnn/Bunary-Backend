@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.bunary.vocab.badge.dto.response.StreakBadgesResDTO;
 import com.bunary.vocab.badge.model.enums.StreakBadgeCode;
 import com.bunary.vocab.badge.service.IStreakBadgeService;
-import com.bunary.vocab.dto.SuccessReponseDTO;
+import com.bunary.vocab.common.dto.SuccessReponseDTO;
 
 import lombok.RequiredArgsConstructor;
 

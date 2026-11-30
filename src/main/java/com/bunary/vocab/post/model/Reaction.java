@@ -1,7 +1,7 @@
 package com.bunary.vocab.post.model;
 
 import com.bunary.vocab.common.model.base.BaseEntity;
-import com.bunary.vocab.model.User;
+import com.bunary.vocab.user.model.User;
 import com.bunary.vocab.post.model.enums.ReactionTargetType;
 import com.bunary.vocab.post.model.enums.ReactionType;
 

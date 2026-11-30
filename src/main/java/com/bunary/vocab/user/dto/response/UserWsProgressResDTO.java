@@ -2,8 +2,7 @@ package com.bunary.vocab.user.dto.response;
 
 import java.time.Instant;
 
-import com.bunary.vocab.dto.reponse.UserResponseDTO;
-import com.bunary.vocab.dto.reponse.WordSetReponseDTO;
+import com.bunary.vocab.wordset.dto.response.WordSetReponseDTO;
 import com.bunary.vocab.user.model.enums.StudyModeEnum;
 import com.fasterxml.jackson.annotation.JsonInclude;
 

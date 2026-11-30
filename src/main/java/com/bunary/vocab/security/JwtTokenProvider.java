@@ -14,9 +14,9 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Service;
 
-import com.bunary.vocab.model.RefreshToken;
-import com.bunary.vocab.model.User;
-import com.bunary.vocab.service.refreshToken.IRefreshTokenService;
+import com.bunary.vocab.auth.model.RefreshToken;
+import com.bunary.vocab.user.model.User;
+import com.bunary.vocab.auth.service.IRefreshTokenService;
 
 import lombok.AllArgsConstructor;
 

@@ -1,6 +1,6 @@
 package com.bunary.vocab.wordset.dto.event;
 
-import com.bunary.vocab.model.enums.VisibilityEnum;
+import com.bunary.vocab.wordset.model.enums.VisibilityEnum;
 
 import lombok.*;
 

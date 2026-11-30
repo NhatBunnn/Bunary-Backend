@@ -1,7 +1,7 @@
 package com.bunary.vocab.auth.service;
 
-import com.bunary.vocab.dto.reponse.AuthResponseDTO;
-import com.bunary.vocab.dto.reponse.OtpResponseDTO;
+import com.bunary.vocab.auth.dto.response.AuthResponseDTO;
+import com.bunary.vocab.auth.dto.response.OtpResponseDTO;
 
 public interface IOtpSvc {
 

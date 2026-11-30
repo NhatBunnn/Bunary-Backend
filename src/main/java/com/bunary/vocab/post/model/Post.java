@@ -3,7 +3,7 @@ package com.bunary.vocab.post.model;
 import java.util.List;
 
 import com.bunary.vocab.common.model.base.BaseSoftDeleteEntity;
-import com.bunary.vocab.model.User;
+import com.bunary.vocab.user.model.User;
 import com.bunary.vocab.post.model.enums.PostVisibility;
 
 import jakarta.persistence.Entity;

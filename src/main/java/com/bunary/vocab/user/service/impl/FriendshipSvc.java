@@ -10,11 +10,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.bunary.vocab.code.ErrorCode;
-import com.bunary.vocab.dto.reponse.UserResponseDTO;
+import com.bunary.vocab.user.dto.response.UserResponseDTO;
 import com.bunary.vocab.exception.ApiException;
-import com.bunary.vocab.mapper.UserMapper;
-import com.bunary.vocab.model.User;
-import com.bunary.vocab.repository.UserRepository;
+import com.bunary.vocab.user.mapper.UserMapper;
+import com.bunary.vocab.user.model.User;
+import com.bunary.vocab.user.repository.UserRepository;
 import com.bunary.vocab.security.SecurityUtil;
 import com.bunary.vocab.user.dto.event.ActorEventDTO;
 import com.bunary.vocab.user.dto.event.FriendRequestAcceptedEvent;

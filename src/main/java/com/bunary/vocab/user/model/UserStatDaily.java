@@ -1,7 +1,6 @@
 package com.bunary.vocab.user.model;
 
 import com.bunary.vocab.common.model.base.BaseSoftDeleteEntity;
-import com.bunary.vocab.model.User;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

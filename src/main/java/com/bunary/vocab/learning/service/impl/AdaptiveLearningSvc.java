@@ -46,12 +46,12 @@ import com.bunary.vocab.learning.repository.UserWordSetRoadmapProgressRepository
 import com.bunary.vocab.learning.repository.UserWordProgressRepository;
 import com.bunary.vocab.learning.repository.WordSetAiStoryRepository;
 import com.bunary.vocab.learning.service.IAdaptiveLearningSvc;
-import com.bunary.vocab.model.User;
-import com.bunary.vocab.model.Word;
-import com.bunary.vocab.model.WordSet;
-import com.bunary.vocab.repository.UserRepository;
-import com.bunary.vocab.repository.WordRepository;
-import com.bunary.vocab.repository.WordSetRepository;
+import com.bunary.vocab.user.model.User;
+import com.bunary.vocab.word.model.Word;
+import com.bunary.vocab.wordset.model.WordSet;
+import com.bunary.vocab.user.repository.UserRepository;
+import com.bunary.vocab.word.repository.WordRepository;
+import com.bunary.vocab.wordset.repository.WordSetRepository;
 import com.bunary.vocab.security.SecurityUtil;
 import com.bunary.vocab.user.service.IUserStatsSvc;
 

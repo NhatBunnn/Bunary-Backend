@@ -9,7 +9,7 @@ import com.bunary.vocab.batchapi.dto.response.FinishWordSetResDTO;
 import com.bunary.vocab.batchapi.service.IFinishWordSetSvc;
 import com.bunary.vocab.learning.service.IUserWsRecentSvc;
 import com.bunary.vocab.security.SecurityUtil;
-import com.bunary.vocab.service.wordSetStat.IWordSetStatService;
+import com.bunary.vocab.wordset.service.IWordSetStatService;
 import com.bunary.vocab.user.dto.internal.UserStatsParamDTO;
 import com.bunary.vocab.user.service.IUserStatDailySvc;
 import com.bunary.vocab.user.service.IUserStatsSvc;

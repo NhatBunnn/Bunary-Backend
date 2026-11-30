@@ -22,7 +22,7 @@ import com.bunary.vocab.bunsnap.dto.request.BunSnapReplyReq;
 import com.bunary.vocab.bunsnap.dto.response.BunSnapFriendDTO;
 import com.bunary.vocab.bunsnap.dto.response.BunSnapResDTO;
 import com.bunary.vocab.bunsnap.service.BunSnapService;
-import com.bunary.vocab.dto.SuccessReponseDTO;
+import com.bunary.vocab.common.dto.SuccessReponseDTO;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

@@ -10,16 +10,16 @@ import org.springframework.stereotype.Service;
 
 import com.bunary.vocab.auth.service.IOtpSvc;
 import com.bunary.vocab.code.ErrorCode;
-import com.bunary.vocab.dto.reponse.AuthResponseDTO;
-import com.bunary.vocab.dto.reponse.OtpResponseDTO;
+import com.bunary.vocab.auth.dto.response.AuthResponseDTO;
+import com.bunary.vocab.auth.dto.response.OtpResponseDTO;
 import com.bunary.vocab.exception.ApiException;
-import com.bunary.vocab.mapper.UserMapper;
-import com.bunary.vocab.model.User;
-import com.bunary.vocab.model.enums.AuthProviderEnum;
+import com.bunary.vocab.user.mapper.UserMapper;
+import com.bunary.vocab.user.model.User;
+import com.bunary.vocab.auth.model.enums.AuthProviderEnum;
 import com.bunary.vocab.security.JwtTokenProvider;
 import com.bunary.vocab.security.JwtUtil;
-import com.bunary.vocab.service.email.IEmailService;
-import com.bunary.vocab.service.user.IUserService;
+import com.bunary.vocab.common.service.email.IEmailService;
+import com.bunary.vocab.user.service.IUserService;
 
 import lombok.AllArgsConstructor;
 

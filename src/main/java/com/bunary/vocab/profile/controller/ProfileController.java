@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.bunary.vocab.dto.SuccessReponseDTO;
+import com.bunary.vocab.common.dto.SuccessReponseDTO;
 import com.bunary.vocab.profile.dto.request.ProfileReqDTO;
 import com.bunary.vocab.profile.dto.response.ProfileResDTO;
 import com.bunary.vocab.profile.service.IProfileSvc;

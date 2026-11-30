@@ -6,7 +6,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import com.bunary.vocab.dto.FailureResponseDTO;
+import com.bunary.vocab.common.dto.FailureResponseDTO;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {

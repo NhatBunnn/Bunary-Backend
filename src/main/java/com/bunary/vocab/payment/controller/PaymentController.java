@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.bunary.vocab.dto.SuccessReponseDTO;
+import com.bunary.vocab.common.dto.SuccessReponseDTO;
 import com.bunary.vocab.payment.dto.CreatePaymentRequest;
 import com.bunary.vocab.payment.dto.CreatePaymentResponse;
 import com.bunary.vocab.payment.model.CrystalPackage;

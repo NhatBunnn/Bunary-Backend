@@ -2,7 +2,7 @@ package com.bunary.vocab.payment.model;
 
 import java.time.Instant;
 
-import com.bunary.vocab.model.User;
+import com.bunary.vocab.user.model.User;
 import com.bunary.vocab.payment.model.enums.CrystalTransactionType;
 
 import jakarta.persistence.Column;

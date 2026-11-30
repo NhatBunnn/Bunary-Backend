@@ -3,7 +3,7 @@ package com.bunary.vocab.post.dto.response;
 import java.time.Instant;
 import java.util.List;
 
-import com.bunary.vocab.dto.reponse.UserResponseDTO;
+import com.bunary.vocab.user.dto.response.UserResponseDTO;
 import com.bunary.vocab.post.model.enums.PostVisibility;
 
 import lombok.AllArgsConstructor;

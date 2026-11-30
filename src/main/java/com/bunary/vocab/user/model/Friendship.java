@@ -1,7 +1,6 @@
 package com.bunary.vocab.user.model;
 
 import com.bunary.vocab.common.model.base.BaseEntity;
-import com.bunary.vocab.model.User;
 import com.bunary.vocab.user.model.enums.FriendshipStatusEnum;
 
 import jakarta.persistence.*;

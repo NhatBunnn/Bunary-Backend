@@ -2,7 +2,6 @@ package com.bunary.vocab.user.dto.response;
 
 import java.time.Instant;
 
-import com.bunary.vocab.dto.reponse.UserResponseDTO;
 import com.bunary.vocab.user.model.enums.FriendshipStatusEnum;
 import com.fasterxml.jackson.annotation.JsonInclude;
 

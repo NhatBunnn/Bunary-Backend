@@ -1,6 +1,6 @@
 package com.bunary.vocab.notification.service.impl;
 
-import com.bunary.vocab.model.enums.VisibilityEnum;
+import com.bunary.vocab.wordset.model.enums.VisibilityEnum;
 import com.bunary.vocab.notification.service.INotificationEligibilitySvc;
 import com.bunary.vocab.wordset.event.WordsetCreatedEvent;
 

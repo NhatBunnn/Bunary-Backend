@@ -11,13 +11,13 @@ import com.bunary.vocab.media.dto.ProcessedImage;
 import com.bunary.vocab.media.model.enums.MediaUsageType;
 import com.bunary.vocab.media.model.enums.MediaVisibility;
 import com.bunary.vocab.media.model.enums.StorageProvider;
-import com.bunary.vocab.model.User;
+import com.bunary.vocab.user.model.User;
 import com.bunary.vocab.post.model.Media;
 import com.bunary.vocab.post.model.enums.MediaTargetType;
 import com.bunary.vocab.post.model.enums.MediaType;
 import com.bunary.vocab.post.repository.MediaRepo;
-import com.bunary.vocab.service.CloudinaryService.CloudinaryService;
-import com.bunary.vocab.service.CloudinaryService.CloudinaryService.CloudinaryUploadResult;
+import com.bunary.vocab.media.service.impl.CloudinaryService;
+import com.bunary.vocab.media.service.impl.CloudinaryService.CloudinaryUploadResult;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

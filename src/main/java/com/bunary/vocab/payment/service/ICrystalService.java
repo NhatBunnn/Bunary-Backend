@@ -2,7 +2,7 @@ package com.bunary.vocab.payment.service;
 
 import java.util.List;
 
-import com.bunary.vocab.model.User;
+import com.bunary.vocab.user.model.User;
 import com.bunary.vocab.payment.dto.response.CrystalPackageResDTO;
 import com.bunary.vocab.payment.dto.response.CrystalTransactionResDTO;
 import com.bunary.vocab.payment.dto.response.PaymentOrderResDTO;

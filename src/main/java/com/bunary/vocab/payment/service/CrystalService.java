@@ -8,7 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.bunary.vocab.code.ErrorCode;
 import com.bunary.vocab.exception.ApiException;
-import com.bunary.vocab.model.User;
+import com.bunary.vocab.user.model.User;
 import com.bunary.vocab.payment.dto.response.CrystalPackageResDTO;
 import com.bunary.vocab.payment.dto.response.CrystalTransactionResDTO;
 import com.bunary.vocab.payment.dto.response.PaymentOrderResDTO;
@@ -19,7 +19,7 @@ import com.bunary.vocab.payment.model.enums.CrystalTransactionType;
 import com.bunary.vocab.payment.repository.CrystalPackageRepository;
 import com.bunary.vocab.payment.repository.CrystalTransactionRepository;
 import com.bunary.vocab.payment.repository.PaymentOrderRepository;
-import com.bunary.vocab.repository.UserRepository;
+import com.bunary.vocab.user.repository.UserRepository;
 import com.bunary.vocab.security.SecurityUtil;
 
 import lombok.RequiredArgsConstructor;

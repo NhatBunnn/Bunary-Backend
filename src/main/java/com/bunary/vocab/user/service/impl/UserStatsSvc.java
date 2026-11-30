@@ -13,7 +13,7 @@ import com.bunary.vocab.exception.ApiException;
 import com.bunary.vocab.learning.model.enums.MemoryStatusEnum;
 import com.bunary.vocab.learning.repository.UserWordProgressRepository;
 import com.bunary.vocab.leaderboard.service.ILeaderboardService;
-import com.bunary.vocab.repository.WordSetRepository;
+import com.bunary.vocab.wordset.repository.WordSetRepository;
 import com.bunary.vocab.security.SecurityUtil;
 import com.bunary.vocab.user.dto.internal.UserStatsParamDTO;
 import com.bunary.vocab.user.dto.response.UserStatsResDTO;

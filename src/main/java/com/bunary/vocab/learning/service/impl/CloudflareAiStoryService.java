@@ -22,7 +22,7 @@ import org.springframework.stereotype.Service;
 
 import com.bunary.vocab.ai.service.impl.LlmClientService;
 import com.bunary.vocab.learning.dto.response.AiStoryResDTO.SceneDTO;
-import com.bunary.vocab.service.CloudinaryService.CloudinaryService;
+import com.bunary.vocab.media.service.impl.CloudinaryService;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;

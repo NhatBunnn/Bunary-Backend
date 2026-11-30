@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.bunary.vocab.dto.SuccessReponseDTO;
+import com.bunary.vocab.common.dto.SuccessReponseDTO;
 import com.bunary.vocab.leaderboard.dto.response.LeaderboardResDTO;
 import com.bunary.vocab.leaderboard.dto.response.LeaderboardResDTO.WeeklyResultDTO;
 import com.bunary.vocab.leaderboard.service.ILeaderboardService;

@@ -12,7 +12,7 @@ import com.bunary.vocab.ai.dto.response.AutoFillResDTO;
 import com.bunary.vocab.ai.model.AiTicketType;
 import com.bunary.vocab.ai.service.IAiQueueService;
 import com.bunary.vocab.ai.service.IAiUsageService;
-import com.bunary.vocab.dto.SuccessReponseDTO;
+import com.bunary.vocab.common.dto.SuccessReponseDTO;
 import com.bunary.vocab.security.SecurityUtil;
 
 import lombok.RequiredArgsConstructor;

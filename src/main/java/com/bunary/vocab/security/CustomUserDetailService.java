@@ -7,7 +7,7 @@ import org.springframework.stereotype.Service;
 
 import com.bunary.vocab.code.ErrorCode;
 import com.bunary.vocab.exception.ApiException;
-import com.bunary.vocab.repository.UserRepository;
+import com.bunary.vocab.user.repository.UserRepository;
 
 import lombok.AllArgsConstructor;
 
@@ -18,7 +18,7 @@ public class CustomUserDetailService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        com.bunary.vocab.model.User user = userRepository.findByEmailJoinRolesAndPers(email)
+        com.bunary.vocab.user.model.User user = userRepository.findByEmailJoinRolesAndPers(email)
                 .orElseThrow(() -> new ApiException(ErrorCode.ID_NOT_FOUND));
 
         if (user == null)

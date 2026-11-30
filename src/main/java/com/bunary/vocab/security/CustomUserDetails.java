@@ -5,7 +5,7 @@ import java.util.Collections;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-import com.bunary.vocab.model.User;
+import com.bunary.vocab.user.model.User;
 
 public class CustomUserDetails implements UserDetails {
 

@@ -4,8 +4,8 @@ import java.time.Instant;
 import java.time.LocalDate;
 
 import com.bunary.vocab.learning.model.enums.MemoryStatusEnum;
-import com.bunary.vocab.model.User;
-import com.bunary.vocab.model.Word;
+import com.bunary.vocab.user.model.User;
+import com.bunary.vocab.word.model.Word;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

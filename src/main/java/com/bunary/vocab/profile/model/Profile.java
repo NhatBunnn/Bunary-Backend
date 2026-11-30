@@ -1,6 +1,6 @@
 package com.bunary.vocab.profile.model;
 
-import com.bunary.vocab.model.User;
+import com.bunary.vocab.user.model.User;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

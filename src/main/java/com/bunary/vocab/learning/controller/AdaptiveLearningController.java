@@ -15,7 +15,7 @@ import com.bunary.vocab.ai.dto.request.AiStoryQueuePayload;
 import com.bunary.vocab.ai.dto.response.AiQueueTicketResponse;
 import com.bunary.vocab.ai.model.AiTicketType;
 import com.bunary.vocab.ai.service.IAiQueueService;
-import com.bunary.vocab.dto.SuccessReponseDTO;
+import com.bunary.vocab.common.dto.SuccessReponseDTO;
 import com.bunary.vocab.learning.dto.request.GenerateStoryReqDTO;
 import com.bunary.vocab.learning.dto.request.RoadmapUpdateReqDTO;
 import com.bunary.vocab.learning.dto.request.Sm2ReviewReqDTO;

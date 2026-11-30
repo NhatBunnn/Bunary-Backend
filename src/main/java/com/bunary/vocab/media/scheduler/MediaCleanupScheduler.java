@@ -9,7 +9,7 @@ import com.bunary.vocab.media.model.enums.StorageProvider;
 import com.bunary.vocab.media.service.CloudflareR2Service;
 import com.bunary.vocab.post.model.Media;
 import com.bunary.vocab.post.repository.MediaRepo;
-import com.bunary.vocab.service.CloudinaryService.CloudinaryService;
+import com.bunary.vocab.media.service.impl.CloudinaryService;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

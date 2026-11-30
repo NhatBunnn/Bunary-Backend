@@ -13,8 +13,8 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.bunary.vocab.dto.SuccessReponseDTO;
-import com.bunary.vocab.dto.reponse.PageResponseDTO;
+import com.bunary.vocab.common.dto.SuccessReponseDTO;
+import com.bunary.vocab.common.dto.response.PageResponseDTO;
 import com.bunary.vocab.post.dto.request.PostReqDTO;
 import com.bunary.vocab.post.dto.response.PostResDTO;
 import com.bunary.vocab.post.service.IPostSvc;

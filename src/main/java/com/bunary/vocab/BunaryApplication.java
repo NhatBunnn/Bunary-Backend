@@ -8,7 +8,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
-import com.bunary.vocab.service.user.UserService;
+import com.bunary.vocab.user.service.impl.UserService;
 
 @EnableScheduling
 @SpringBootApplication

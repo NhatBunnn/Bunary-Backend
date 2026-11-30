@@ -7,10 +7,10 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.bunary.vocab.model.Permission;
-import com.bunary.vocab.model.Role;
-import com.bunary.vocab.repository.PermissionRepository;
-import com.bunary.vocab.repository.RoleRepository;
+import com.bunary.vocab.user.model.Permission;
+import com.bunary.vocab.user.model.Role;
+import com.bunary.vocab.user.repository.PermissionRepository;
+import com.bunary.vocab.user.repository.RoleRepository;
 import com.bunary.vocab.security.PermissionConstants;
 
 import lombok.RequiredArgsConstructor;

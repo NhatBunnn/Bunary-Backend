@@ -11,7 +11,7 @@ import com.bunary.vocab.post.model.Media;
 import com.bunary.vocab.post.model.enums.MediaTargetType;
 import com.bunary.vocab.post.model.enums.MediaType;
 import com.bunary.vocab.post.service.IMediaSvc;
-import com.bunary.vocab.service.CloudinaryService.CloudinaryService;
+import com.bunary.vocab.media.service.impl.CloudinaryService;
 
 import lombok.AllArgsConstructor;
 

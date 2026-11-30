@@ -1,6 +1,6 @@
 package com.bunary.vocab.profile.dto.response;
 
-import com.bunary.vocab.dto.reponse.UserResponseDTO;
+import com.bunary.vocab.user.dto.response.UserResponseDTO;
 
 import lombok.Builder;
 

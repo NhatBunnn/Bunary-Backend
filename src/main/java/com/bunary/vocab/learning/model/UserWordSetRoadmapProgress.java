@@ -2,8 +2,8 @@ package com.bunary.vocab.learning.model;
 
 import java.time.Instant;
 
-import com.bunary.vocab.model.User;
-import com.bunary.vocab.model.WordSet;
+import com.bunary.vocab.user.model.User;
+import com.bunary.vocab.wordset.model.WordSet;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

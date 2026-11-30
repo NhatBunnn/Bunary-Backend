@@ -3,7 +3,7 @@ package com.bunary.vocab.user.controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.bunary.vocab.dto.SuccessReponseDTO;
+import com.bunary.vocab.common.dto.SuccessReponseDTO;
 import com.bunary.vocab.user.dto.response.UserStatsResDTO;
 import com.bunary.vocab.user.service.IUserStatsSvc;
 

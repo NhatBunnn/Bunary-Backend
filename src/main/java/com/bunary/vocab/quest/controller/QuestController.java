@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.bunary.vocab.dto.SuccessReponseDTO;
+import com.bunary.vocab.common.dto.SuccessReponseDTO;
 import com.bunary.vocab.quest.dto.response.QuestsOverviewResDTO;
 import com.bunary.vocab.quest.model.enums.QuestCode;
 import com.bunary.vocab.quest.service.IQuestService;
