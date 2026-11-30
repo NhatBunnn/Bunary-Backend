@@ -31,6 +31,7 @@ import com.bunary.vocab.payment.repository.PaymentOrderRepository;
 import com.bunary.vocab.repository.UserRepository;
 import com.bunary.vocab.repository.WordRepository;
 import com.bunary.vocab.repository.WordSetRepository;
+import com.bunary.vocab.security.PermissionConstants;
 import com.bunary.vocab.shop.model.ShopItem;
 import com.bunary.vocab.shop.model.enums.CurrencyType;
 import com.bunary.vocab.shop.model.enums.ItemRarity;
@@ -41,7 +42,6 @@ import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/api/v1/admin")
-@PreAuthorize("hasRole('ADMIN')")
 @RequiredArgsConstructor
 public class AdminOperationsController {
 
@@ -54,6 +54,7 @@ public class AdminOperationsController {
     private final PaymentOrderRepository paymentOrderRepository;
 
     @GetMapping("/overview")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + PermissionConstants.OVERVIEW_VIEW + "')")
     @Transactional(readOnly = true)
     public ResponseEntity<?> getOverview() {
         long totalUsers = userRepository.count();
@@ -114,6 +115,7 @@ public class AdminOperationsController {
     }
 
     @GetMapping("/wordsets")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + PermissionConstants.WORDSET_MODERATE + "')")
     @Transactional(readOnly = true)
     public ResponseEntity<?> getAllWordSets() {
         List<Map<String, Object>> list = wordSetRepository
@@ -146,6 +148,7 @@ public class AdminOperationsController {
     }
 
     @PatchMapping("/wordsets/{id}/moderation")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + PermissionConstants.WORDSET_MODERATE + "')")
     @Transactional
     public ResponseEntity<?> moderateWordSet(@PathVariable Long id, @RequestBody Map<String, String> body) {
         WordSet ws = wordSetRepository.findById(id)
@@ -164,6 +167,7 @@ public class AdminOperationsController {
     }
 
     @DeleteMapping("/wordsets/{id}")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + PermissionConstants.WORDSET_DELETE_ANY + "')")
     @Transactional
     public ResponseEntity<?> deleteWordSet(@PathVariable Long id) {
         WordSet ws = wordSetRepository.findById(id)
@@ -178,6 +182,7 @@ public class AdminOperationsController {
     }
 
     @GetMapping("/shop-items")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + PermissionConstants.SHOP_MANAGE + "')")
     public ResponseEntity<?> getShopItems() {
         List<ShopItem> items = shopItemRepository.findAll();
         return ResponseEntity.ok(SuccessReponseDTO.builder()
@@ -189,6 +194,7 @@ public class AdminOperationsController {
     }
 
     @PostMapping("/shop-items")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + PermissionConstants.SHOP_MANAGE + "')")
     public ResponseEntity<?> createShopItem(@RequestBody Map<String, Object> body) {
         String name = String.valueOf(body.getOrDefault("name", "")).trim();
         String code = String.valueOf(body.getOrDefault("code", "item-" + System.currentTimeMillis()));
@@ -219,6 +225,7 @@ public class AdminOperationsController {
     }
 
     @PatchMapping("/shop-items/{id}/toggle")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + PermissionConstants.SHOP_MANAGE + "')")
     public ResponseEntity<?> toggleShopItem(@PathVariable UUID id) {
         ShopItem item = shopItemRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("ShopItem not found"));
@@ -233,6 +240,7 @@ public class AdminOperationsController {
     }
 
     @DeleteMapping("/shop-items/{id}")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + PermissionConstants.SHOP_MANAGE + "')")
     public ResponseEntity<?> deleteShopItem(@PathVariable UUID id) {
         shopItemRepository.deleteById(id);
         return ResponseEntity.ok(SuccessReponseDTO.builder()
@@ -243,6 +251,7 @@ public class AdminOperationsController {
     }
 
     @GetMapping("/payments")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + PermissionConstants.PAYMENT_VIEW + "')")
     @Transactional(readOnly = true)
     public ResponseEntity<?> getPaymentsOverview() {
         List<CrystalPackage> packages = crystalPackageRepository.findAll();
@@ -277,6 +286,7 @@ public class AdminOperationsController {
     }
 
     @PatchMapping("/packages/{id}/toggle")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + PermissionConstants.PACKAGE_MANAGE + "')")
     public ResponseEntity<?> togglePackage(@PathVariable Long id) {
         CrystalPackage pkg = crystalPackageRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Package not found"));

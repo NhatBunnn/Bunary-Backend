@@ -52,6 +52,7 @@ public class JwtTokenProvider {
                                                 "firstName", user.getFirstName(),
                                                 "lastName", user.getLastName()))
                                 .claim("roles", roles)
+                                .claim("permissions", permissions)
                                 .claim("scope", String.join(" ", permissions))
                                 .claim("type", "access")
                                 .build();

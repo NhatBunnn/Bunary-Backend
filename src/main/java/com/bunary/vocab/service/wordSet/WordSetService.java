@@ -437,6 +437,8 @@ public class WordSetService implements IWordSetService {
         WordSet wordSet = this.wordSetRepository.findById(wordsetId)
                 .orElseThrow(() -> new ApiException(ErrorCode.ID_NOT_FOUND));
 
+        this.checkAccess(wordSet);
+
         if (wordSet.getCollections() != null)
             wordSet.getCollections().clear();
         if (wordSet.getWords() != null)
@@ -544,15 +546,8 @@ public class WordSetService implements IWordSetService {
     }
 
     public void checkAccess(WordSet wordSet) {
-        UUID userId = UUID.fromString(this.securityUtil.getCurrentUser().get());
-        Set<String> roles = this.securityUtil.getCurrentUserRoles();
-
-        boolean isOwner = wordSet.getUser().getId().equals(userId);
-        boolean isAdmin = roles.contains("ROLE_ADMIN");
-
-        if (!isOwner && !isAdmin) {
-            throw new ApiException(ErrorCode.FORBIDDEN);
-        }
+        UUID ownerId = wordSet.getUser() != null ? wordSet.getUser().getId() : null;
+        this.securityUtil.checkOwnerOrAdmin(ownerId);
     }
 
     @Override

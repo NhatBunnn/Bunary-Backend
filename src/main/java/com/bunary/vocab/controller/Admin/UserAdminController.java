@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.bunary.vocab.dto.SuccessReponseDTO;
 import com.bunary.vocab.dto.reponse.PageResponseDTO;
 import com.bunary.vocab.dto.reponse.UserResponseDTO;
+import com.bunary.vocab.security.PermissionConstants;
 import com.bunary.vocab.service.admin.user.IUserAdminService;
 import com.bunary.vocab.util.PageableUtil;
 
@@ -28,11 +29,11 @@ import lombok.AllArgsConstructor;
 @RequestMapping("/api/v1/admin")
 @AllArgsConstructor
 @RestController
-@PreAuthorize("hasRole('ADMIN')")
 public class UserAdminController {
     private final IUserAdminService userAdminService;
 
     @GetMapping("/users")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + PermissionConstants.USER_READ + "')")
     public ResponseEntity<?> findAllUsers(
             @RequestParam(required = false) Map<String, String> params,
             @RequestParam(defaultValue = "0") int page,
@@ -54,6 +55,7 @@ public class UserAdminController {
     }
 
     @PutMapping("/users/{id}/toggle-admin")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + PermissionConstants.USER_ROLE_MANAGE + "')")
     public ResponseEntity<?> toggleAdminRole(@PathVariable UUID id) {
         UserResponseDTO updated = this.userAdminService.toggleAdminRole(id);
         return ResponseEntity.ok()
@@ -66,6 +68,7 @@ public class UserAdminController {
     }
 
     @PatchMapping("/users/{id}/crystal")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('" + PermissionConstants.USER_CRYSTAL_ADJUST + "')")
     public ResponseEntity<?> adjustCrystal(
             @PathVariable UUID id,
             @RequestBody Map<String, Object> body) {

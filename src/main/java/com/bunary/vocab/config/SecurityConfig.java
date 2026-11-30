@@ -130,6 +130,13 @@ public class SecurityConfig {
             List<String> permissions = jwt.getClaimAsStringList("permissions");
             if (permissions != null) {
                 permissions.forEach(p -> authorities.add(new SimpleGrantedAuthority(p)));
+            } else {
+                String scope = jwt.getClaimAsString("scope");
+                if (scope != null && !scope.isBlank()) {
+                    for (String p : scope.trim().split("\\s+")) {
+                        authorities.add(new SimpleGrantedAuthority(p));
+                    }
+                }
             }
 
             return authorities;

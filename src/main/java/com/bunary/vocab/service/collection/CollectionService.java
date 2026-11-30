@@ -78,13 +78,14 @@ public class CollectionService implements ICollectionService {
 
     @Override
     public void addWordSetToCollection(Long collectionId, Long wordSetId) {
+        Collection collection = collectionRepository.findById(collectionId)
+                .orElseThrow(() -> new ApiException(ErrorCode.ID_NOT_FOUND));
+        this.securityUtil.checkOwnerOrAdmin(collection.getUser() != null ? collection.getUser().getId() : null);
 
         boolean exists = collectionRepository.existsWordSetInCollection(collectionId, wordSetId);
         if (exists)
             throw new ApiException(ErrorCode.ALREADY_EXISTS);
 
-        Collection collection = collectionRepository.findById(collectionId)
-                .orElseThrow(() -> new ApiException(ErrorCode.ID_NOT_FOUND));
         WordSet wordSet = this.wordSetRepository.findById(wordSetId)
                 .orElseThrow(() -> new ApiException(ErrorCode.ID_NOT_FOUND));
 
@@ -100,12 +101,14 @@ public class CollectionService implements ICollectionService {
 
     @Override
     public void removeCollectionAndWordSet(Long collectionId, Long wordSetId) {
+        Collection collection = collectionRepository.findById(collectionId)
+                .orElseThrow(() -> new ApiException(ErrorCode.ID_NOT_FOUND));
+        this.securityUtil.checkOwnerOrAdmin(collection.getUser() != null ? collection.getUser().getId() : null);
+
         boolean exists = collectionRepository.existsWordSetInCollection(collectionId, wordSetId);
         if (!exists)
             throw new ApiException(ErrorCode.NOT_FOUND);
 
-        Collection collection = collectionRepository.findById(collectionId)
-                .orElseThrow(() -> new ApiException(ErrorCode.ID_NOT_FOUND));
         WordSet wordSet = this.wordSetRepository.findById(wordSetId)
                 .orElseThrow(() -> new ApiException(ErrorCode.ID_NOT_FOUND));
 
@@ -118,6 +121,7 @@ public class CollectionService implements ICollectionService {
     public void removeCollection(Long collectionId) {
         Collection collection = collectionRepository.findById(collectionId)
                 .orElseThrow(() -> new ApiException(ErrorCode.ID_NOT_FOUND));
+        this.securityUtil.checkOwnerOrAdmin(collection.getUser() != null ? collection.getUser().getId() : null);
 
         collection.getWordSets().clear();
         this.collectionRepository.delete(collection);
