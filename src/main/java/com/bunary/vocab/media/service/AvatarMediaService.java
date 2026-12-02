@@ -12,6 +12,7 @@ import com.bunary.vocab.media.model.enums.MediaUsageType;
 import com.bunary.vocab.media.model.enums.MediaVisibility;
 import com.bunary.vocab.media.model.enums.StorageProvider;
 import com.bunary.vocab.user.model.User;
+import com.bunary.vocab.profile.model.Profile;
 import com.bunary.vocab.post.model.Media;
 import com.bunary.vocab.post.model.enums.MediaTargetType;
 import com.bunary.vocab.post.model.enums.MediaType;
@@ -28,6 +29,7 @@ import lombok.extern.slf4j.Slf4j;
 public class AvatarMediaService {
 
     private static final String AVATAR_FOLDER_PREFIX = "avatars/";
+    private static final String BANNER_FOLDER_PREFIX = "banners/";
 
     private final ImageProcessingService imageProcessingService;
     private final CloudinaryService cloudinaryService;
@@ -38,9 +40,25 @@ public class AvatarMediaService {
      * under avatars/{userId}/, records metadata in `medias`, and cleans up the previous avatar.
      */
     public String replaceUserAvatar(User user, MultipartFile avatarFile) {
-        ProcessedImage processed = imageProcessingService.validateAndProcess(avatarFile, MediaUsageType.AVATAR);
+        String secureUrl = replaceUserMedia(user.getId(), avatarFile, MediaUsageType.AVATAR, AVATAR_FOLDER_PREFIX);
+        user.setAvatar(secureUrl);
+        return secureUrl;
+    }
 
-        String folder = AVATAR_FOLDER_PREFIX + user.getId();
+    /**
+     * Validates, optimizes (WebP, <= 512x512, EXIF stripped), uploads a new banner to Cloudinary
+     * under banners/{userId}/, records metadata in `medias`, and cleans up the previous banner.
+     */
+    public String replaceUserBanner(Profile profile, UUID userId, MultipartFile bannerFile) {
+        String secureUrl = replaceUserMedia(userId, bannerFile, MediaUsageType.BANNER, BANNER_FOLDER_PREFIX);
+        profile.setBanner(secureUrl);
+        return secureUrl;
+    }
+
+    private String replaceUserMedia(UUID userId, MultipartFile file, MediaUsageType usageType, String folderPrefix) {
+        ProcessedImage processed = imageProcessingService.validateAndProcess(file, usageType);
+
+        String folder = folderPrefix + userId;
         String fileId = UUID.randomUUID().toString();
         CloudinaryUploadResult uploadResult = cloudinaryService.uploadImageBytes(
                 processed.bytes(),
@@ -48,27 +66,27 @@ public class AvatarMediaService {
                 fileId
         );
 
-        List<Media> previousAvatars = mediaRepo.findByOwnerIdAndUsageTypeAndStatus(
-                user.getId(),
-                MediaUsageType.AVATAR,
+        List<Media> previousMedias = mediaRepo.findByOwnerIdAndUsageTypeAndStatus(
+                userId,
+                usageType,
                 StatusEnum.ACTIVE
         );
 
         try {
-            for (Media oldMedia : previousAvatars) {
+            for (Media oldMedia : previousMedias) {
                 oldMedia.setStatus(StatusEnum.DELETED);
                 oldMedia.setPendingCloudDelete(true);
             }
-            if (!previousAvatars.isEmpty()) {
-                mediaRepo.saveAll(previousAvatars);
+            if (!previousMedias.isEmpty()) {
+                mediaRepo.saveAll(previousMedias);
             }
 
             Media newMedia = Media.builder()
-                    .ownerId(user.getId())
+                    .ownerId(userId)
                     .targetType(MediaTargetType.USER)
                     .mediaType(MediaType.IMAGE)
                     .provider(StorageProvider.CLOUDINARY)
-                    .usageType(MediaUsageType.AVATAR)
+                    .usageType(usageType)
                     .visibility(MediaVisibility.PUBLIC)
                     .storageKey(uploadResult.publicId())
                     .url(uploadResult.secureUrl())
@@ -80,13 +98,12 @@ public class AvatarMediaService {
                     .build();
 
             mediaRepo.save(newMedia);
-            user.setAvatar(uploadResult.secureUrl());
         } catch (RuntimeException ex) {
             cloudinaryService.deleteImage(uploadResult.publicId());
             throw ex;
         }
 
-        deleteOldAvatarsFromCloud(previousAvatars);
+        deleteOldAvatarsFromCloud(previousMedias);
         return uploadResult.secureUrl();
     }
 

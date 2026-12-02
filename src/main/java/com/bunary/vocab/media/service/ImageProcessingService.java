@@ -37,7 +37,7 @@ public class ImageProcessingService {
 
     private static final Map<MediaUsageType, ResizePreset> PRESETS = Map.of(
             MediaUsageType.AVATAR, new ResizePreset(5L * 1024 * 1024, 512, 512),
-            MediaUsageType.BANNER, new ResizePreset(10L * 1024 * 1024, 1920, 640),
+            MediaUsageType.BANNER, new ResizePreset(5L * 1024 * 1024, 512, 512),
             MediaUsageType.THUMBNAIL, new ResizePreset(5L * 1024 * 1024, 640, 360),
             MediaUsageType.POST_IMAGE, new ResizePreset(10L * 1024 * 1024, 1920, 1920),
             MediaUsageType.ATTACHMENT, new ResizePreset(10L * 1024 * 1024, 1920, 1920),

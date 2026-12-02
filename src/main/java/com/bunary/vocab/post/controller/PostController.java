@@ -6,6 +6,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -28,10 +29,47 @@ import lombok.AllArgsConstructor;
 public class PostController {
     private final IPostSvc postSvc;
 
+    @GetMapping("/posts")
+    public ResponseEntity<?> findAllPublic(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "id,desc") String[] sort) throws Exception {
+
+        Pageable pageable = PageableUtil.createPageable(page, 20, sort);
+
+        Page<PostResDTO> result = this.postSvc.findAllPublic(pageable);
+
+        return ResponseEntity.ok()
+                .body(SuccessReponseDTO.builder()
+                        .statusCode(200)
+                        .message("Successfully")
+                        .data(result.getContent())
+                        .pagination(new PageResponseDTO(result))
+                        .build());
+    }
+
+    @GetMapping("/posts/username/{username}")
+    public ResponseEntity<?> findAllByUsername(
+            @PathVariable String username,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "id,desc") String[] sort) throws Exception {
+
+        Pageable pageable = PageableUtil.createPageable(page, 20, sort);
+
+        Page<PostResDTO> result = this.postSvc.findAllByUsername(username, pageable);
+
+        return ResponseEntity.ok()
+                .body(SuccessReponseDTO.builder()
+                        .statusCode(200)
+                        .message("Successfully")
+                        .data(result.getContent())
+                        .pagination(new PageResponseDTO(result))
+                        .build());
+    }
+
     @GetMapping("/posts/me")
     public ResponseEntity<?> findAllByCurrentUser(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "id,asc") String[] sort) throws Exception {
+            @RequestParam(defaultValue = "id,desc") String[] sort) throws Exception {
 
         Pageable pageable = PageableUtil.createPageable(page, 20, sort);
 

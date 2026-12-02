@@ -132,6 +132,19 @@ public class UserService implements IUserService {
             user.setLastName(userDTO.getLastName());
         }
 
+        if (userDTO.getFirstName() == null && userDTO.getLastName() == null
+                && userDTO.getFullName() != null && !userDTO.getFullName().isBlank()) {
+            String trimmed = userDTO.getFullName().trim();
+            int lastSpace = trimmed.lastIndexOf(' ');
+            if (lastSpace > 0) {
+                user.setFirstName(trimmed.substring(0, lastSpace).trim());
+                user.setLastName(trimmed.substring(lastSpace + 1).trim());
+            } else {
+                user.setFirstName(trimmed);
+                user.setLastName("");
+            }
+        }
+
         if (avatarFile != null && !avatarFile.isEmpty()) {
             this.avatarMediaService.replaceUserAvatar(user, avatarFile);
         }

@@ -13,4 +13,8 @@ public interface IPostSvc {
     PostResDTO create(PostReqDTO postReqDTO, List<MultipartFile> files);
 
     Page<PostResDTO> findAllByCurrentUser(Pageable pageable);
+
+    Page<PostResDTO> findAllByUsername(String username, Pageable pageable);
+
+    Page<PostResDTO> findAllPublic(Pageable pageable);
 }

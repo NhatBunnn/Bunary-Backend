@@ -22,6 +22,7 @@ import com.bunary.vocab.post.mapper.PostMapper;
 import com.bunary.vocab.post.model.Media;
 import com.bunary.vocab.post.model.Post;
 import com.bunary.vocab.post.model.enums.MediaTargetType;
+import com.bunary.vocab.post.model.enums.PostVisibility;
 import com.bunary.vocab.post.repository.MediaRepo;
 import com.bunary.vocab.post.repository.PostRepo;
 import com.bunary.vocab.post.service.IMediaSvc;
@@ -49,72 +50,92 @@ public class PostSvc implements IPostSvc {
     // Util
     private final SecurityUtil securityUtil;
 
-    // @Override
+    @Override
     public PostResDTO create(PostReqDTO postReqDTO, List<MultipartFile> files) {
         // Get user
         UUID userId = this.securityUtil.getCurrentUserId();
-        User user = User.builder().id(userId).build();
+        User user = this.userRepo.findById(userId)
+                .orElseThrow(() -> new ApiException(ErrorCode.USER_NOT_FOUND));
 
         // Validate
-        if (files.size() > 4) {
+        if (files != null && files.size() > 4) {
             throw new ApiException(ErrorCode.POST_MAX_3_IMAGES_EXCEEDED);
         }
 
         // Post
         Post post = this.postMapper.toEntity(postReqDTO);
         post.setUser(user);
+        if (post.getVisibility() == null) {
+            post.setVisibility(PostVisibility.PUBLIC);
+        }
         this.postRepo.save(post);
 
         // Media
-        List<Media> medias = this.mediaSvc.save(post.getId(), files);
-        this.mediaRepo.saveAll(medias);
+        List<Media> medias = List.of();
+        if (files != null && !files.isEmpty()) {
+            medias = this.mediaSvc.save(post.getId(), files);
+            this.mediaRepo.saveAll(medias);
+        }
 
         // Convert to DTO
         PostResDTO postResDTO = this.postMapper.toDto(post);
         List<MediaResDTO> mediaResDTOs = this.mediaMapper.toDtoList(medias);
 
         postResDTO.setMedias(mediaResDTOs);
+        postResDTO.setUser(this.userMapper.convertToUserResponseDTO(user));
 
         return postResDTO;
     }
 
-    public Page<PostResDTO> findAllByCurrentUser(Pageable pageable) {
-
-        // Get user
-        UUID userId = this.securityUtil.getCurrentUserId();
-        User user = this.userRepo.findById(userId).orElse(null);
-        UserResponseDTO userResponseDTO = this.userMapper.convertToUserResponseDTO(user);
-
-        // Find all posts by user
-        Page<Post> posts = this.postRepo.findAllByCurrentUserId(userId, pageable);
-
+    private Page<PostResDTO> mapPostsWithMedias(Page<Post> posts, Pageable pageable) {
         List<Long> postIds = posts.getContent().stream().map(Post::getId).toList();
-
-        if (postIds.size() == 0) {
-            return null;
+        if (postIds.isEmpty()) {
+            return Page.empty(pageable);
         }
 
-        // find all medias by post id
-        Page<Media> medias = this.mediaRepo.findByTargetTypeAndTargetIdIn(MediaTargetType.POST, postIds, pageable);
+        List<Media> medias = this.mediaRepo
+                .findByTargetTypeAndTargetIdIn(MediaTargetType.POST, postIds, Pageable.unpaged())
+                .getContent();
 
-        // Convert to DTO
-        List<PostResDTO> postResDTOs = posts.stream().map(this.postMapper::toDto).toList();
-
-        // Associate media to post
-        if (postResDTOs.size() > 0) {
-            for (PostResDTO postResDTO : postResDTOs) {
-
-                List<MediaResDTO> mediaResDTOsByPost = medias
-                        .stream()
-                        .filter(media -> media.getTargetId() == postResDTO.getId())
-                        .map(this.mediaMapper::toDto)
-                        .toList();
-
-                postResDTO.setMedias(mediaResDTOsByPost);
-                postResDTO.setUser(userResponseDTO);
+        List<PostResDTO> postResDTOs = posts.getContent().stream().map(post -> {
+            PostResDTO dto = this.postMapper.toDto(post);
+            List<MediaResDTO> mediaResDTOsByPost = medias.stream()
+                    .filter(media -> media.getTargetId() != null && media.getTargetId().equals(dto.getId()))
+                    .map(this.mediaMapper::toDto)
+                    .toList();
+            dto.setMedias(mediaResDTOsByPost);
+            if (post.getUser() != null) {
+                dto.setUser(this.userMapper.convertToUserResponseDTO(post.getUser()));
             }
-        }
+            return dto;
+        }).toList();
 
         return new PageImpl<>(postResDTOs, pageable, posts.getTotalElements());
+    }
+
+    @Override
+    public Page<PostResDTO> findAllByCurrentUser(Pageable pageable) {
+        UUID userId = this.securityUtil.getCurrentUserId();
+        Page<Post> posts = this.postRepo.findAllByCurrentUserId(userId, pageable);
+        return mapPostsWithMedias(posts, pageable);
+    }
+
+    @Override
+    public Page<PostResDTO> findAllByUsername(String username, Pageable pageable) {
+        User targetUser = this.userRepo.findByUsername(username)
+                .orElseThrow(() -> new ApiException(ErrorCode.USER_NOT_FOUND));
+        UUID currentUserId = this.securityUtil.getCurrentUser().map(UUID::fromString).orElse(null);
+
+        Page<Post> posts = targetUser.getId().equals(currentUserId)
+                ? this.postRepo.findAllByCurrentUserId(targetUser.getId(), pageable)
+                : this.postRepo.findByUserIdAndVisibilityIsPublic(targetUser.getId(), pageable);
+
+        return mapPostsWithMedias(posts, pageable);
+    }
+
+    @Override
+    public Page<PostResDTO> findAllPublic(Pageable pageable) {
+        Page<Post> posts = this.postRepo.findAllPublic(pageable);
+        return mapPostsWithMedias(posts, pageable);
     }
 }

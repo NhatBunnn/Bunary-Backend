@@ -25,4 +25,11 @@ public interface PostRepo extends JpaRepository<Post, Long> {
             """)
     Page<Post> findAllByCurrentUserId(UUID currentUserId, Pageable pageable);
 
+    @Query("""
+            SELECT p
+            FROM Post p
+            WHERE p.visibility = 'PUBLIC' OR p.visibility IS NULL
+            """)
+    Page<Post> findAllPublic(Pageable pageable);
+
 }
