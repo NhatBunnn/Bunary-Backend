@@ -1,136 +1,175 @@
-# Bunary – học tiếng Anh qua flashcard và kết nối cộng đồng học tập
+# Bunary Backend – Nền tảng học tiếng Anh qua Flashcard & Cộng đồng học tập
 
 [![Java](https://img.shields.io/badge/Java-21-blue.svg)](https://www.java.com)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.4.3-brightgreen.svg)](https://spring.io/projects/spring-boot)
-[![Maven](https://img.shields.io/badge/Maven-3.9.11-red.svg)](https://maven.apache.org/)
+[![Maven](https://img.shields.io/badge/Maven-3.9+-red.svg)](https://maven.apache.org/)
 
 ## 📝 Giới thiệu
 
-**Bunary** là nền tảng học tiếng Anh thông minh, tập trung vào **học từ vựng bằng flashcard**:
+**Bunary** là nền tảng học tiếng Anh thông minh, kết hợp việc học từ vựng qua **wordset** & **flashcard** với các yếu tố **gamification**, **lộ trình học thích ứng (adaptive learning)**, **AI hỗ trợ học tập** và **tương tác cộng đồng thời gian thực**.
 
-- Học theo **wordset** và **flashcard**, giúp ghi nhớ từ vựng hiệu quả hơn.
-- Theo dõi **tiến độ học tập của người dùng** để tối ưu lộ trình học.
-- Hỗ trợ **nâng cấp bằng tiền thật** hoặc dùng tính năng miễn phí.
-- Cho phép **follow các bộ từ vựng** của người khác để học và trao đổi.
-- Tích hợp các tính năng **thời gian thực** và **gợi ý học tập AI** trong tương lai.
+## 🏗️ Kiến trúc dự án – Feature-based Architecture
 
-## 🏗️ Kiến trúc dự án - **Module-based Architecture**
+Dự án đã hoàn tất chuẩn hóa sang kiến trúc **Feature-based Package Structure** dưới `com.bunary.vocab`:
 
-**Bunary** được tổ chức theo **module-based architecture** để tối ưu maintainability và mở rộng:
+- **Các module tính năng (`features`)**:
+  - `admin`: Quản trị hệ thống và quản lý người dùng.
+  - `ai`: Tích hợp AI (Gemini, Groq, Cloudflare Workers AI) và hàng đợi xử lý AI.
+  - `auth`: Đăng ký, đăng nhập, làm mới token, OAuth2 Google.
+  - `badge`: Quản lý huy hiệu chuỗi ngày học (Streak Badge).
+  - `batchapi`: Xử lý tác vụ tổng hợp khi hoàn thành bộ từ vựng.
+  - `bunsnap`: Chia sẻ khoảnh khắc học tập kèm hình ảnh.
+  - `chat`: Nhắn tin thời gian thực giữa người dùng.
+  - `collection`: Quản lý bộ sưu tập từ vựng cá nhân.
+  - `leaderboard`: Bảng xếp hạng, giải đấu tuần (Weekly League) và phần thưởng.
+  - `learning`: Lộ trình học thích ứng (Adaptive Learning) và lịch sử học gần đây.
+  - `media`: Upload, chuyển đổi định dạng ảnh (WebP/JPEG) và lưu trữ media.
+  - `notification`: Thông báo người dùng.
+  - `payment`: Thanh toán qua VNPay Sandbox và quản lý ví Crystal.
+  - `post`: Quản lý bài viết cộng đồng.
+  - `profile`: Hồ sơ người dùng và tùy chỉnh hiển thị.
+  - `quest`: Điểm danh hàng ngày (Daily Check-in) và nhiệm vụ (Quests).
+  - `search`: Tìm kiếm bộ từ vựng và người dùng.
+  - `setting`: Cài đặt cá nhân hóa của người dùng.
+  - `shop`: Cửa hàng vật phẩm, mua và trang bị vật phẩm.
+  - `user`: Quản lý người dùng, kết bạn, theo dõi và thống kê học tập hàng ngày.
+  - `word` & `wordset`: Quản lý từ vựng, tài nguyên từ, bộ từ, đánh giá và chế độ học.
+- **Các package nền tảng**: `common`, `config`, `converter`, `exception`, `observer`, `security`, `util`, `websocket`, `code`.
 
-- Các module tách riêng theo **domain / chức năng**: `user`, `wordset`, `flashcard`, `payment`, `progress`.
-- Mỗi module chứa đầy đủ:
-  - **Entity / Model**
-  - **Repository**
-  - **Service**
-  - **Controller**
-  - **DTO / Mapper** nếu cần
-- Giúp code **dễ bảo trì**, dễ **thêm tính năng mới**, và chuẩn bị cho việc mở rộng sang **microservice**.
-- 💡 Hiện tại dự án đang **refactor từ type-based sang module-based**, tối ưu hóa tổ chức code và cải thiện maintainability.
+Mỗi module tính năng thường bao gồm đầy đủ `controller`, `service`, `repository`, `entity`/`model`, `dto` và `mapper` (MapStruct).
 
 ## ✨ Tính năng chính
 
-- **Quản lý Người dùng & Xác thực**:
-  - Đăng ký, đăng nhập và quản lý thông tin người dùng.
-  - Bảo mật bằng **Spring Security** với xác thực dựa trên **JWT (JSON Web Token)**.
-  - Hỗ trợ đăng nhập qua mạng xã hội với **OAuth2 Client**.
-- **Quản lý Bài viết (CRUD)**: Tạo, đọc, cập nhật và xóa bài viết.
-- **API Filtering**: API hỗ trợ lọc và tìm kiếm động bằng `spring-filter`.
-- **Truy vấn nâng cao**: Sử dụng **QueryDSL** để xây dựng các truy vấn cơ sở dữ liệu một cách an toàn và linh hoạt.
-- **Tương tác thời gian thực**: Tích hợp **WebSocket** cho các tính năng như thông báo hoặc chat trực tiếp.
-- **Quản lý File media**: Tải lên và quản lý hình ảnh/video qua dịch vụ **Cloudinary**.
-- **Gửi Email**: Tích hợp **Spring Mail** để gửi email (ví dụ: xác thực tài khoản, thông báo).
-- **Cơ sở dữ liệu**:
-  - Sử dụng **Spring Data JPA** với **MySQL** cho dữ liệu quan hệ.
-  - Tích hợp **Spring Data MongoDB** cho các nhu cầu lưu trữ dữ liệu phi cấu trúc.
-- **Giao diện (Server-side)**: Sử dụng **Thymeleaf** để render một số trang phía máy chủ.
+- **Xác thực & Phân quyền (RBAC)**:
+  - Spring Security với **JWT** (`nimbus-jose-jwt`), hỗ trợ Access Token & Refresh Token.
+  - Đăng nhập qua **Google OAuth2**.
+  - Phân quyền theo vai trò cho người dùng và quản trị viên (`/admin`).
+- **Học từ vựng & Lộ trình thích ứng**:
+  - Quản lý `WordSet`, `Word`, `Collection`, đánh giá sao và thống kê bộ từ.
+  - **Adaptive Learning**: Tạo lộ trình học thích ứng dựa trên tiến độ và khả năng ghi nhớ.
+- **Gamification & Động lực học tập**:
+  - **Daily Check-in & Quests**: Điểm danh hàng ngày, hoàn thành nhiệm vụ nhận thưởng.
+  - **Leaderboard**: Giải đấu tuần (Weekly League), tính điểm xếp hạng và trao thưởng.
+  - **Shop & Crystal**: Mua, trang bị vật phẩm trong cửa hàng bằng Crystal; nạp Crystal qua **VNPay**.
+  - **Streak & Daily Stats**: Theo dõi chuỗi ngày học, huy hiệu và thống kê chi tiết mỗi ngày.
+- **Tích hợp AI**:
+  - Hỗ trợ **Gemini AI**, **Groq AI** và **Cloudflare Workers AI** với cơ chế hàng đợi (`AiQueueController`).
+- **Cộng đồng & Thời gian thực**:
+  - **BunSnap**: Đăng và tương tác ảnh khoảnh khắc học tập.
+  - **Chat & Notification**: Giao tiếp thời gian thực qua **WebSocket** (STOMP).
+  - Kết bạn, theo dõi (`Follow`, `Friendship`) và bài viết cộng đồng (`Post`).
+- **Lưu trữ Media**:
+  - Tích hợp **Cloudflare R2** (qua AWS SDK S3 v2) và **Cloudinary**, hỗ trợ xử lý ảnh WebP/JPEG.
+- **Tìm kiếm & Lọc dữ liệu**:
+  - Hỗ trợ lọc động với `spring-filter` và các API tìm kiếm chuyên biệt.
 
 ## 🛠️ Công nghệ sử dụng
 
-- **Framework**: Spring Boot 3.4.3
-- **Ngôn ngữ**: Java 21
-- **Bảo mật**: Spring Security, OAuth2, JWT (Nimbus JOSE JWT)
-- **Cơ sở dữ liệu**:
-  - Spring Data JPA, Hibernate
-  - MySQL
-  - Spring Data MongoDB
-- **API & Web**: Spring Web, WebSocket, Thymeleaf
-- **Truy vấn**: QueryDSL, Spring Filter
-- **Build Tool**: Maven
-- **Lưu trữ file**: Cloudinary
-- **Email**: Spring Boot Starter Mail
-- **Dev Tools**: Lombok, Spring Boot DevTools
-- **Cấu hình**: `dotenv-java` (hỗ trợ file `.env`)
+- **Core**: Java 21, Spring Boot 3.4.3, Maven
+- **Bảo mật**: Spring Security, OAuth2 Client & Resource Server, Nimbus JOSE JWT
+- **Cơ sở dữ liệu & Cache**:
+  - MySQL (Spring Data JPA / Hibernate)
+  - MongoDB (Spring Data MongoDB)
+  - Redis (Spring Data Redis)
+- **API & Realtime**: Spring Web, WebSocket, Spring Validation, Spring Actuator, Thymeleaf
+- **Mapping & Utilities**: MapStruct 1.5.5, Lombok, Spring Filter 3.1.7, `dotenv-java`
+- **Lưu trữ & Media**: Cloudflare R2 (AWS SDK S3), Cloudinary, WebP ImageIO, TwelveMonkeys JPEG
+- **Email**: Spring Boot Starter Mail (SMTP)
+- **Thanh toán**: VNPay Sandbox (v2.1.0)
 
 ## 🚀 Bắt đầu
 
 ### Yêu cầu hệ thống
 
-Để chạy dự án này, bạn cần cài đặt:
-
 - **JDK 21**
-- **Maven 3.9+**
+- **Maven 3.9+** (hoặc dùng `./mvnw` có sẵn)
 - **MySQL Server**
 - **MongoDB Server**
-- Tài khoản **Cloudinary** (để lấy API keys)
-- Một máy chủ **SMTP** (ví dụ: Gmail) để cấu hình gửi email.
+- **Redis Server**
+- Tài khoản dịch vụ ngoài (tùy tính năng sử dụng): Google OAuth2, SMTP, Cloudflare R2 / Cloudinary, Gemini / Groq / Cloudflare AI, VNPay Sandbox.
 
 ### Cài đặt và Chạy dự án
 
-1.  **Clone repository:**
+1. **Clone repository:**
 
-    ```bash
-    git clone <your-repository-url>
-    cd Bunary-backend
-    ```
+   ```bash
+   git clone <your-repository-url>
+   cd Bunary-Backend
+   ```
 
-2.  **Tạo file cấu hình môi trường:**
+2. **Tạo file `.env` ở thư mục gốc của `Bunary-Backend`:**
 
-    Tạo một file tên là `.env` ở thư mục gốc của dự án và điền các thông tin cần thiết. Dự án sử dụng `dotenv-java` để đọc các biến này.
+   ```properties
+   # MySQL
+   MYSQL_URL=jdbc:mysql://localhost:3306/bunary_db
+   MYSQL_USERNAME=root
+   MYSQL_PASSWORD=your_password
 
-    ```properties
-    # Cấu hình Database (MySQL)
-    DB_URL=jdbc:mysql://localhost:3306/bunblog_db
-    DB_USERNAME=root
-    DB_PASSWORD=your_password
+   # MongoDB
+   MONGO_URI=mongodb://localhost:27017/bunary_mongo
+   MONGO_DATABASE=bunary_mongo
 
-    # Cấu hình Database (MongoDB)
-    MONGO_DB_URI=mongodb://localhost:27017/bunblog_mongo
+   # Redis
+   REDIS_HOST=localhost
+   REDIS_PORT=6379
 
-    # Cấu hình JWT
-    JWT_SECRET=your_super_secret_key_for_jwt
-    JWT_EXPIRATION=86400000
+   # JWT
+   JWT_SECRET=your_super_secret_key_for_jwt
+   JWT_ACCESS_VALIDITY=3600000
+   JWT_REFRESH_VALIDITY=604800000
 
-    # Cấu hình Cloudinary
-    CLOUDINARY_URL=cloudinary://api_key:api_secret@cloud_name
+   # Google OAuth2
+   GOOGLE_CLIENT_ID=your_google_client_id
+   GOOGLE_CLIENT_SECRET=your_google_client_secret
+   GOOGLE_REDIRECT_URI=http://localhost:8080/login/oauth2/code/google
+   GOOGLE_TOKEN_URI=https://oauth2.googleapis.com/token
+   GOOGLE_USER_INFO_URI=https://www.googleapis.com/oauth2/v3/userinfo
+   GOOGLE_USER_NAME_ATTRIBUTE=sub
 
-    # Cấu hình Email (SMTP)
-    EMAIL_HOST=smtp.gmail.com
-    EMAIL_PORT=587
-    EMAIL_USERNAME=your_email@gmail.com
-    EMAIL_PASSWORD=your_app_password
-    ```
+   # Mail (SMTP)
+   MAIL_HOST=smtp.gmail.com
+   MAIL_PORT=587
+   MAIL_USERNAME=your_email@gmail.com
+   MAIL_PASSWORD=your_app_password
 
-    _Lưu ý: Bạn cần cập nhật các giá trị trên cho phù hợp với môi trường của bạn._
+   # Frontend URL
+   FRONTEND_URL=http://localhost:3000
 
-3.  **Build dự án với Maven:**
+   # Cloudflare R2 / Cloudinary
+   R2_ENDPOINT=https://<account_id>.r2.cloudflarestorage.com
+   R2_ACCESS_KEY=your_r2_access_key
+   R2_SECRET_KEY=your_r2_secret_key
+   R2_BUCKET=bunary
+   R2_PUBLIC_URL=https://your-public-r2-domain
+   CLOUDINARY_CLOUD_NAME=your_cloud_name
+   CLOUDINARY_API_KEY=your_api_key
+   CLOUDINARY_API_SECRET=your_api_secret
 
-    Sử dụng Maven Wrapper được cung cấp sẵn để build dự án. Thao tác này sẽ tải các dependency cần thiết.
+   # AI Providers
+   GEMINI_API_KEY=your_gemini_api_key
+   GROQ_API_KEY=your_groq_api_key
+   CLOUDFLARE_ACCOUNT_ID=your_cloudflare_account_id
+   CLOUDFLARE_API_TOKEN=your_cloudflare_api_token
 
-    ```bash
-    # Trên Windows
-    ./mvnw clean install
+   # VNPay Sandbox
+   VNPAY_TMN_CODE=your_tmn_code
+   VNPAY_HASH_SECRET=your_hash_secret
+   VNPAY_PAY_URL=https://sandbox.vnpayment.vn/paymentv2/vpcpay.html
+   VNPAY_RETURN_URL=http://localhost:8080/api/v1/payment/vnpay-return
+   VNPAY_FRONTEND_RETURN_URL=http://localhost:3000/payment/result
+   ```
 
-    # Trên macOS/Linux
-    ./mvnw clean install
-    ```
+3. **Build và chạy ứng dụng với Maven Wrapper:**
 
-4.  **Chạy ứng dụng:**
-    ```bash
-    ./mvnw spring-boot:run
-    ```
-    Ứng dụng sẽ khởi động và chạy tại `http://localhost:8080`.
+   ```bash
+   ./mvnw clean install
+   ./mvnw spring-boot:run
+   ```
 
----
+   Hoặc khởi chạy bằng Docker:
 
-Chúc bạn thành công với dự án **BunBlog**!
+   ```bash
+   docker-compose up --build
+   ```
+
+   Ứng dụng mặc định chạy tại `http://localhost:8080`.
