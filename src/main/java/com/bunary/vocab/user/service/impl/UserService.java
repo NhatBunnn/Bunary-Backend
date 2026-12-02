@@ -188,8 +188,35 @@ public class UserService implements IUserService {
 
         Page<User> usersPage = this.userRepository.findAll(curUserId, pageable);
 
+        List<UUID> targetIds = usersPage.stream().map(User::getId).collect(Collectors.toList());
+        java.util.Map<UUID, Friendship> friendshipMap = new java.util.HashMap<>();
+        if (!targetIds.isEmpty()) {
+            List<Friendship> friendships = this.friendshipRepo.findAllBetweenUserAndTargets(curUserId, targetIds);
+            for (Friendship f : friendships) {
+                UUID otherId = f.getRequester().getId().equals(curUserId)
+                        ? f.getAddressee().getId()
+                        : f.getRequester().getId();
+                friendshipMap.put(otherId, f);
+            }
+        }
+
         List<UserResponseDTO> users = usersPage.stream()
-                .map(u -> this.userMapper.convertToUserResponseDTO(u))
+                .map(u -> {
+                    UserResponseDTO dto = this.userMapper.convertToUserResponseDTO(u);
+                    Friendship f = friendshipMap.get(u.getId());
+                    FriendshipStatusEnum status = FriendshipStatusEnum.NONE;
+                    if (f != null) {
+                        if (f.getFriendshipStatus() == FriendshipStatusEnum.PENDING) {
+                            status = f.getRequester().getId().equals(curUserId)
+                                    ? FriendshipStatusEnum.PENDING_SENT
+                                    : FriendshipStatusEnum.PENDING_RECEIVED;
+                        } else {
+                            status = f.getFriendshipStatus();
+                        }
+                    }
+                    dto.setFriendshipStatus(status);
+                    return dto;
+                })
                 .collect(Collectors.toList());
 
         return new PageImpl<>(users, pageable, usersPage.getTotalElements());

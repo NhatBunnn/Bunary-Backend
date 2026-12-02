@@ -19,5 +19,5 @@ public interface IFriendshipSvc {
 
     void removeFriend(UUID addresseeId);
 
-    Page<FriendshipResDTO> findMyFriends(String keyword, Pageable pageable);
+    Page<FriendshipResDTO> findMyFriends(String username, String keyword, Pageable pageable);
 }

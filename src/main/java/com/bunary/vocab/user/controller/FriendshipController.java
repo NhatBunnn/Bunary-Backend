@@ -5,6 +5,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.bunary.vocab.common.dto.SuccessReponseDTO;
+import com.bunary.vocab.common.dto.response.PageResponseDTO;
+import com.bunary.vocab.user.dto.response.FriendshipResDTO;
 import com.bunary.vocab.user.service.IFriendshipSvc;
 import com.bunary.vocab.util.PageableUtil;
 
@@ -12,6 +14,7 @@ import lombok.AllArgsConstructor;
 
 import java.util.UUID;
 
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -88,6 +91,7 @@ public class FriendshipController {
 
         @GetMapping("/friends")
         public ResponseEntity<?> findMyFriends(
+                        @RequestParam(required = false) String username,
                         @RequestParam(required = false) String keyword,
                         @RequestParam(defaultValue = "0") int page,
                         @RequestParam(defaultValue = "20") int size,
@@ -95,12 +99,14 @@ public class FriendshipController {
 
                 Pageable pageable = PageableUtil.createPageable(page, size, sort);
 
-                this.friendshipSvc.findMyFriends(keyword, pageable);
+                Page<FriendshipResDTO> result = this.friendshipSvc.findMyFriends(username, keyword, pageable);
 
                 return ResponseEntity.ok()
                                 .body(SuccessReponseDTO.builder()
                                                 .statusCode(200)
                                                 .message("Successfully")
+                                                .data(result.getContent())
+                                                .pagination(new PageResponseDTO(result))
                                                 .build());
         }
 

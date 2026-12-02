@@ -511,7 +511,7 @@ public class LeaderboardService implements ILeaderboardService {
 
     private Set<UUID> loadFriendIds(UUID userId) {
         List<Friendship> friendships = friendshipRepo
-                .findMyFriends(userId, null, PageRequest.of(0, 200))
+                .findMyFriends(userId, PageRequest.of(0, 200))
                 .getContent();
         Set<UUID> ids = new HashSet<>();
         for (Friendship f : friendships) {

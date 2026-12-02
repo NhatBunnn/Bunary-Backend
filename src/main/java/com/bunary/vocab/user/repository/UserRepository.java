@@ -30,6 +30,18 @@ public interface UserRepository extends JpaRepository<User, UUID>, JpaSpecificat
                 FROM Follow f
                 WHERE f.follower.id = :currUserId
             )
+            AND u.id NOT IN (
+                SELECT fr.addressee.id
+                FROM Friendship fr
+                WHERE fr.requester.id = :currUserId
+                AND fr.friendshipStatus = 'ACCEPTED'
+            )
+            AND u.id NOT IN (
+                SELECT fr.requester.id
+                FROM Friendship fr
+                WHERE fr.addressee.id = :currUserId
+                AND fr.friendshipStatus = 'ACCEPTED'
+            )
             """)
     Page<User> findAll(UUID currUserId, Pageable pageable);
 
@@ -42,6 +54,18 @@ public interface UserRepository extends JpaRepository<User, UUID>, JpaSpecificat
                 SELECT f.followee
                 FROM Follow f
                 WHERE f.follower.id = :currUserId
+            )
+            AND u.id NOT IN (
+                SELECT fr.addressee.id
+                FROM Friendship fr
+                WHERE fr.requester.id = :currUserId
+                AND fr.friendshipStatus = 'ACCEPTED'
+            )
+            AND u.id NOT IN (
+                SELECT fr.requester.id
+                FROM Friendship fr
+                WHERE fr.addressee.id = :currUserId
+                AND fr.friendshipStatus = 'ACCEPTED'
             )
             """)
     long countForSuggestion(UUID currUserId);

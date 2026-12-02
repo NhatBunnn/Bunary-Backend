@@ -48,30 +48,37 @@ public class FriendshipSvc implements IFriendshipSvc {
 
         // Get current UserId
         UUID currUserId = this.securityUtil.getCurrentUserId();
-        User currentUser = this.userRepo.findById(currUserId).orElse(null);
 
         // Check current user and addressee are not the same
         if (addresseeId.equals(currUserId)) {
-            throw new ApiException(ErrorCode.USER_NOT_FOUND);
+            throw new ApiException(ErrorCode.BAD_REQUEST);
         }
 
+        User currentUser = this.userRepo.findById(currUserId)
+                .orElseThrow(() -> new ApiException(ErrorCode.USER_NOT_FOUND));
+
         // Check friendship status
-        Friendship isExitsFriendship = this.friendshipRepo.findBetween(currUserId, addresseeId)
+        Friendship existingFriendship = this.friendshipRepo.findBetween(currUserId, addresseeId)
                 .orElse(null);
 
-        if (isExitsFriendship != null && isExitsFriendship.getFriendshipStatus() == FriendshipStatusEnum.PENDING)
-            throw new ApiException(ErrorCode.FRIEND_REQUEST_ALREADY_EXISTS);
+        if (existingFriendship != null) {
+            if (existingFriendship.getFriendshipStatus() == FriendshipStatusEnum.PENDING) {
+                throw new ApiException(ErrorCode.FRIEND_REQUEST_ALREADY_EXISTS);
+            }
+            if (existingFriendship.getFriendshipStatus() == FriendshipStatusEnum.ACCEPTED) {
+                throw new ApiException(ErrorCode.FRIENDSHIP_ALREADY_EXISTS);
+            }
+        }
 
         // Get addressee and check existence
         User addressee = this.userRepo.findById(addresseeId)
                 .orElseThrow(() -> new ApiException(ErrorCode.USER_NOT_FOUND));
 
-        // Create friendship
-        Friendship friendship = Friendship.builder()
-                .requester(currentUser)
-                .addressee(addressee)
-                .friendshipStatus(FriendshipStatusEnum.PENDING)
-                .build();
+        // Create or reuse rejected friendship
+        Friendship friendship = existingFriendship != null ? existingFriendship : new Friendship();
+        friendship.setRequester(currentUser);
+        friendship.setAddressee(addressee);
+        friendship.setFriendshipStatus(FriendshipStatusEnum.PENDING);
 
         this.friendshipRepo.save(friendship);
 
@@ -109,7 +116,8 @@ public class FriendshipSvc implements IFriendshipSvc {
 
         // Get current UserId
         UUID currUserId = this.securityUtil.getCurrentUserId();
-        User currentUser = this.userRepo.findById(currUserId).orElse(null);
+        User currentUser = this.userRepo.findById(currUserId)
+                .orElseThrow(() -> new ApiException(ErrorCode.USER_NOT_FOUND));
 
         // Get addressee and check existence
         Friendship friendship = this.friendshipRepo.findByRequesterIdAndAddresseeId(requesterId, currUserId)
@@ -166,11 +174,22 @@ public class FriendshipSvc implements IFriendshipSvc {
     }
 
     @Override
-    public Page<FriendshipResDTO> findMyFriends(String keyword, Pageable pageable) {
-        // Get current UserId
-        UUID currUserId = this.securityUtil.getCurrentUserId();
+    public Page<FriendshipResDTO> findMyFriends(String username, String keyword, Pageable pageable) {
+        UUID targetUserId;
+        if (username != null && !username.trim().isEmpty()) {
+            User targetUser = this.userRepo.findByUsername(username.trim())
+                    .orElseThrow(() -> new ApiException(ErrorCode.USER_NOT_FOUND));
+            targetUserId = targetUser.getId();
+        } else {
+            targetUserId = this.securityUtil.getCurrentUserId();
+        }
 
-        Page<Friendship> friendshipPage = this.friendshipRepo.findMyFriends(currUserId, keyword, pageable);
+        Page<Friendship> friendshipPage = (keyword == null || keyword.trim().isEmpty())
+                ? this.friendshipRepo.findMyFriends(targetUserId, pageable)
+                : this.friendshipRepo.findMyFriendsByKeyword(
+                        targetUserId,
+                        "%" + keyword.trim().toLowerCase() + "%",
+                        pageable);
 
         List<FriendshipResDTO> friendshipList = friendshipPage.stream().map((item) -> {
 
