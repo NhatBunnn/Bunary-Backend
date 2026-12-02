@@ -80,14 +80,6 @@ public class BunSnapService {
         return friends;
     }
 
-    private Set<UUID> getVisibleAuthorIds(UUID currentUserId) {
-        Set<UUID> ids = getAcceptedFriendUsers(currentUserId).stream()
-                .map(User::getId)
-                .collect(Collectors.toSet());
-        ids.add(currentUserId);
-        return ids;
-    }
-
     @Transactional
     public BunSnapResDTO createSnap(MultipartFile image, String caption, String tag) {
         User currentUser = getCurrentUser();
@@ -106,7 +98,7 @@ public class BunSnapService {
                     .mediaType(MediaType.IMAGE)
                     .provider(StorageProvider.CLOUDFLARE_R2)
                     .usageType(MediaUsageType.BUN_SNAP)
-                    .visibility(MediaVisibility.PRIVATE)
+                    .visibility(MediaVisibility.PUBLIC)
                     .storageKey(uploadResult.storageKey())
                     .url(uploadResult.publicUrl())
                     .mimeType(processed.mimeType())
@@ -144,20 +136,11 @@ public class BunSnapService {
 
     @Transactional(readOnly = true)
     public Page<BunSnapResDTO> getFeed(UUID friendId, Pageable pageable) {
-        UUID currentUserId = securityUtil.getCurrentUserId();
-        Set<UUID> visibleIds = getVisibleAuthorIds(currentUserId);
+        UUID currentUserId = securityUtil.getCurrentUser().map(UUID::fromString).orElse(null);
 
-        Set<UUID> targetAuthorIds;
-        if (friendId != null) {
-            if (!visibleIds.contains(friendId)) {
-                return new PageImpl<>(List.of(), pageable, 0);
-            }
-            targetAuthorIds = Set.of(friendId);
-        } else {
-            targetAuthorIds = visibleIds;
-        }
-
-        Page<BunSnap> snapPage = bunSnapRepo.findFeedByAuthors(targetAuthorIds, StatusEnum.ACTIVE, pageable);
+        Page<BunSnap> snapPage = (friendId != null)
+                ? bunSnapRepo.findFeedByAuthors(Set.of(friendId), StatusEnum.ACTIVE, pageable)
+                : bunSnapRepo.findPublicFeed(StatusEnum.ACTIVE, pageable);
         if (snapPage.isEmpty()) {
             return new PageImpl<>(List.of(), pageable, 0);
         }
@@ -205,7 +188,7 @@ public class BunSnapService {
         }
 
         User currentUser = getCurrentUser();
-        BunSnap snap = getAccessibleSnap(snapId, currentUser.getId());
+        BunSnap snap = getAccessibleSnap(snapId);
 
         Optional<BunSnapReaction> existing = reactionRepo.findBySnapIdAndUserId(snapId, currentUser.getId());
         if (existing.isPresent()) {
@@ -232,7 +215,7 @@ public class BunSnapService {
     @Transactional
     public BunSnapResDTO replyToSnap(Long snapId, String content) {
         User currentUser = getCurrentUser();
-        BunSnap snap = getAccessibleSnap(snapId, currentUser.getId());
+        BunSnap snap = getAccessibleSnap(snapId);
 
         replyRepo.save(BunSnapReply.builder()
                 .snap(snap)
@@ -267,15 +250,9 @@ public class BunSnapService {
         }
     }
 
-    private BunSnap getAccessibleSnap(Long snapId, UUID currentUserId) {
-        BunSnap snap = bunSnapRepo.findByIdAndStatus(snapId, StatusEnum.ACTIVE)
+    private BunSnap getAccessibleSnap(Long snapId) {
+        return bunSnapRepo.findByIdAndStatus(snapId, StatusEnum.ACTIVE)
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Không tìm thấy BunSnap"));
-
-        Set<UUID> visibleIds = getVisibleAuthorIds(currentUserId);
-        if (!visibleIds.contains(snap.getAuthor().getId())) {
-            throw new ApiException(ErrorCode.FORBIDDEN);
-        }
-        return snap;
     }
 
     private BunSnapResDTO toDto(

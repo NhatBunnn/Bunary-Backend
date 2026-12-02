@@ -19,6 +19,16 @@ public interface BunSnapRepo extends JpaRepository<BunSnap, Long> {
     @EntityGraph(attributePaths = {"author"})
     @Query("""
             SELECT s FROM BunSnap s
+            WHERE s.status = :status
+            ORDER BY s.createdAt DESC
+            """)
+    Page<BunSnap> findPublicFeed(
+            @Param("status") StatusEnum status,
+            Pageable pageable);
+
+    @EntityGraph(attributePaths = {"author"})
+    @Query("""
+            SELECT s FROM BunSnap s
             WHERE s.author.id IN :authorIds
               AND s.status = :status
             ORDER BY s.createdAt DESC
