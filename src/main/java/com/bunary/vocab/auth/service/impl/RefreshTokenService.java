@@ -1,6 +1,8 @@
 package com.bunary.vocab.auth.service.impl;
 
 
+import java.util.Optional;
+
 import com.bunary.vocab.auth.service.IRefreshTokenService;
 import org.springframework.stereotype.Service;
 
@@ -23,6 +25,11 @@ public class RefreshTokenService implements IRefreshTokenService {
     @Override
     public RefreshToken findByRefreshTokenAndUser(String refreshToken, User user) {
         return this.refreshTokenRepository.findByRefreshTokenAndUserAndIsRevokedFalse(refreshToken, user);
+    }
+
+    @Override
+    public Optional<RefreshToken> findLatestByRefreshTokenAndUser(String refreshToken, User user) {
+        return this.refreshTokenRepository.findFirstByRefreshTokenAndUserOrderByIdDesc(refreshToken, user);
     }
 
     @Override

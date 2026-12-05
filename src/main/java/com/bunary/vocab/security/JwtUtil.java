@@ -5,6 +5,7 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ResponseCookie;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
@@ -24,6 +25,9 @@ public class JwtUtil {
 
     @Value("${jwt.secret}")
     private String secretKeyBase64;
+
+    @Value("${app.cookie-secure:true}")
+    private boolean cookieSecure;
 
     private SecretKey secretKey;
     private JwtDecoder jwtDecoder;
@@ -71,5 +75,27 @@ public class JwtUtil {
 
     public MacAlgorithm getMacAlgorithm() {
         return JWT_ALGORITHM;
+    }
+
+    public ResponseCookie buildRefreshTokenCookie(String refreshToken) {
+        return ResponseCookie
+                .from("refresh_token", refreshToken)
+                .httpOnly(true)
+                .secure(cookieSecure)
+                .path("/")
+                .maxAge(refreshTokenExpiration)
+                .sameSite(cookieSecure ? "None" : "Lax")
+                .build();
+    }
+
+    public ResponseCookie buildClearRefreshTokenCookie() {
+        return ResponseCookie
+                .from("refresh_token", "")
+                .httpOnly(true)
+                .secure(cookieSecure)
+                .path("/")
+                .maxAge(0)
+                .sameSite(cookieSecure ? "None" : "Lax")
+                .build();
     }
 }

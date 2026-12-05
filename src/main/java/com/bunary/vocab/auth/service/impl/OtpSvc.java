@@ -213,14 +213,7 @@ public class OtpSvc implements IOtpSvc {
         String accessToken = this.jwtTokenProvider.generateAccessToken(user);
         String refreshToken = this.jwtTokenProvider.generateRefreshToken(user);
 
-        ResponseCookie responseCookie = ResponseCookie
-                .from("refresh_token", refreshToken)
-                .httpOnly(true)
-                .secure(true)
-                .path("/")
-                .maxAge(jwtUtil.getRefreshTokenExpiration())
-                .sameSite("None")
-                .build();
+        ResponseCookie responseCookie = this.jwtUtil.buildRefreshTokenCookie(refreshToken);
 
         AuthResponseDTO authDTO = new AuthResponseDTO();
         authDTO = userMapper.convertToAuthResponseDTO(user, accessToken, refreshToken, responseCookie);

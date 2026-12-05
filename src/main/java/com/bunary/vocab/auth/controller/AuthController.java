@@ -127,21 +127,26 @@ public class AuthController {
         }
 
         @GetMapping("/refresh-Token")
-        public ResponseEntity<?> RefreshAccessToken(@CookieValue(name = "refresh_token") String refreshToken)
+        public ResponseEntity<?> RefreshAccessToken(
+                        @CookieValue(name = "refresh_token", required = false) String refreshToken)
                         throws Exception {
                 AuthResponseDTO result = this.authService.RefreshAccessToken(refreshToken);
 
-                return ResponseEntity.ok()
-                                .header("Set-Cookie", result.getResponseCookie().toString())
-                                .body(SuccessReponseDTO.builder()
-                                                .statusCode(200)
-                                                .message("Token created successfully")
-                                                .data(result)
-                                                .build());
+                ResponseEntity.BodyBuilder responseBuilder = ResponseEntity.ok();
+                if (result.getResponseCookie() != null) {
+                        responseBuilder.header("Set-Cookie", result.getResponseCookie().toString());
+                }
+
+                return responseBuilder.body(SuccessReponseDTO.builder()
+                                .statusCode(200)
+                                .message("Token created successfully")
+                                .data(result)
+                                .build());
         }
 
         @GetMapping("/logout")
-        public ResponseEntity<?> Logout(@CookieValue(name = "refresh_token") String refreshToken)
+        public ResponseEntity<?> Logout(
+                        @CookieValue(name = "refresh_token", required = false) String refreshToken)
                         throws Exception {
                 AuthResponseDTO result = this.authService.Logout(refreshToken);
 

@@ -2,10 +2,13 @@ package com.bunary.vocab.exception;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingRequestCookieException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import com.bunary.vocab.code.ErrorCode;
 import com.bunary.vocab.common.dto.FailureResponseDTO;
 
 @RestControllerAdvice
@@ -36,6 +39,24 @@ public class GlobalExceptionHandler {
         ex.printStackTrace();
 
         return ResponseEntity.status(403).body(response);
+    }
+
+    @ExceptionHandler(MissingRequestCookieException.class)
+    public ResponseEntity<FailureResponseDTO> handleMissingCookie(MissingRequestCookieException ex) {
+        FailureResponseDTO response = new FailureResponseDTO();
+        response.setStatusCode(ErrorCode.AUTH_SESSION_INVALID.getCode());
+        response.setErrorCode(ErrorCode.AUTH_SESSION_INVALID.getErrorCode());
+        response.setMessage(ErrorCode.AUTH_SESSION_INVALID.getMessage());
+        return ResponseEntity.status(ErrorCode.AUTH_SESSION_INVALID.getCode()).body(response);
+    }
+
+    @ExceptionHandler(JwtException.class)
+    public ResponseEntity<FailureResponseDTO> handleJwtException(JwtException ex) {
+        FailureResponseDTO response = new FailureResponseDTO();
+        response.setStatusCode(ErrorCode.AUTH_SESSION_EXPIRED.getCode());
+        response.setErrorCode(ErrorCode.AUTH_SESSION_EXPIRED.getErrorCode());
+        response.setMessage(ErrorCode.AUTH_SESSION_EXPIRED.getMessage());
+        return ResponseEntity.status(ErrorCode.AUTH_SESSION_EXPIRED.getCode()).body(response);
     }
 
     @ExceptionHandler(ApiException.class)

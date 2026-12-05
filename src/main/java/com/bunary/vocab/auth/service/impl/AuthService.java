@@ -14,6 +14,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
@@ -181,14 +182,7 @@ public class AuthService implements IAuthService {
         String accessToken = jwtTokenProvider.generateAccessToken(user);
         String refreshToken = jwtTokenProvider.generateRefreshToken(user);
 
-        ResponseCookie responseCookie = ResponseCookie
-                .from("refresh_token", refreshToken)
-                .httpOnly(true)
-                .secure(true)
-                .path("/")
-                .maxAge(jwtUtil.getRefreshTokenExpiration())
-                .sameSite("None")
-                .build();
+        ResponseCookie responseCookie = jwtUtil.buildRefreshTokenCookie(refreshToken);
 
         return userMapper.convertToAuthResponseDTO(user, accessToken, refreshToken, responseCookie);
     }
@@ -211,14 +205,7 @@ public class AuthService implements IAuthService {
             String accessToken = jwtTokenProvider.generateAccessToken(currentUser);
             String refreshToken = jwtTokenProvider.generateRefreshToken(currentUser);
 
-            ResponseCookie responseCookie = ResponseCookie
-                    .from("refresh_token", refreshToken)
-                    .httpOnly(true)
-                    .secure(true)
-                    .path("/")
-                    .maxAge(jwtUtil.getRefreshTokenExpiration())
-                    .sameSite("None")
-                    .build();
+            ResponseCookie responseCookie = jwtUtil.buildRefreshTokenCookie(refreshToken);
 
             return userMapper.convertToAuthResponseDTO(currentUser, accessToken, refreshToken, responseCookie);
 
@@ -260,82 +247,97 @@ public class AuthService implements IAuthService {
         return true;
     }
 
+    private Jwt decodeAndValidateRefreshToken(String refreshToken) {
+        if (refreshToken == null || refreshToken.isBlank()) {
+            throw new ApiException(ErrorCode.AUTH_SESSION_INVALID);
+        }
+
+        final Jwt decodedJwt;
+        try {
+            decodedJwt = this.jwtUtil.decodeToken(refreshToken);
+        } catch (JwtException e) {
+            throw new ApiException(ErrorCode.AUTH_SESSION_EXPIRED);
+        }
+
+        if (!"refresh".equals(decodedJwt.getClaimAsString("type")) || decodedJwt.getSubject() == null) {
+            throw new ApiException(ErrorCode.AUTH_SESSION_INVALID);
+        }
+
+        try {
+            UUID.fromString(decodedJwt.getSubject());
+        } catch (IllegalArgumentException e) {
+            throw new ApiException(ErrorCode.AUTH_SESSION_INVALID);
+        }
+
+        return decodedJwt;
+    }
+
     @Override
     @Transactional
     public AuthResponseDTO RefreshAccessToken(String refreshToken) throws Exception {
-        if (refreshToken.equals(""))
-            throw new ApiException(ErrorCode.AUTH_SESSION_INVALID);
-
-        Jwt decodedJwt = this.jwtUtil.decodeToken(refreshToken);
+        Jwt decodedJwt = decodeAndValidateRefreshToken(refreshToken);
         UUID userId = UUID.fromString(decodedJwt.getSubject());
 
         User currentUser = this.userRepository.findByIdJoinRolesAndPers(userId)
                 .orElseThrow(() -> new ApiException(ErrorCode.ID_NOT_FOUND));
 
-        RefreshToken currentRefreshToken = this.refreshTokenService.findByRefreshTokenAndUser(refreshToken,
-                currentUser);
+        RefreshToken currentRefreshToken = this.refreshTokenService
+                .findLatestByRefreshTokenAndUser(refreshToken, currentUser)
+                .orElseThrow(() -> new ApiException(ErrorCode.AUTH_SESSION_EXPIRED));
 
-        if (currentUser == null || currentRefreshToken == null ||
-                currentRefreshToken.isRevoked() == true
-                || Instant.now().isAfter(currentRefreshToken.getExpiryDate()))
+        Instant now = Instant.now();
+        if (now.isAfter(currentRefreshToken.getExpiryDate())) {
             throw new ApiException(ErrorCode.AUTH_SESSION_EXPIRED);
+        }
+
+        if (currentRefreshToken.isRevoked()) {
+            boolean withinGraceWindow = currentRefreshToken.getRevokedAt() != null
+                    && now.isBefore(currentRefreshToken.getRevokedAt().plusSeconds(10));
+            if (!withinGraceWindow) {
+                throw new ApiException(ErrorCode.AUTH_SESSION_EXPIRED);
+            }
+
+            String accessToken = this.jwtTokenProvider.generateAccessToken(currentUser);
+            return userMapper.convertToAuthResponseDTO(currentUser, accessToken, null, null);
+        }
 
         currentRefreshToken.setRevoked(true);
+        currentRefreshToken.setRevokedAt(now);
         this.refreshTokenService.update(currentRefreshToken);
 
         String accessToken = this.jwtTokenProvider.generateAccessToken(currentUser);
         String newRefreshToken = this.jwtTokenProvider.generateRefreshToken(currentUser);
 
-        ResponseCookie responseCookie = ResponseCookie
-                .from("refresh_token", newRefreshToken)
-                .httpOnly(true)
-                .secure(true)
-                .path("/")
-                .maxAge(jwtUtil.getRefreshTokenExpiration())
-                .sameSite("None")
-                .build();
+        ResponseCookie responseCookie = jwtUtil.buildRefreshTokenCookie(newRefreshToken);
 
-        AuthResponseDTO authDTO = new AuthResponseDTO();
-        authDTO = userMapper.convertToAuthResponseDTO(currentUser, accessToken, newRefreshToken, responseCookie);
-        return authDTO;
+        return userMapper.convertToAuthResponseDTO(currentUser, accessToken, newRefreshToken, responseCookie);
     }
 
     @Override
     @Transactional
     public AuthResponseDTO Logout(String refreshToken) throws Exception {
-        if (refreshToken.equals(""))
-            throw new ApiException(ErrorCode.AUTH_SESSION_INVALID);
-
-        Jwt decodedJwt = this.jwtUtil.decodeToken(refreshToken);
+        Jwt decodedJwt = decodeAndValidateRefreshToken(refreshToken);
         UUID userId = UUID.fromString(decodedJwt.getSubject());
 
         User currentUser = this.userRepository.findById(userId)
                 .orElseThrow(() -> new ApiException(ErrorCode.ID_NOT_FOUND));
 
-        RefreshToken currentRefreshToken = this.refreshTokenService.findByRefreshTokenAndUser(refreshToken,
-                currentUser);
+        RefreshToken currentRefreshToken = this.refreshTokenService
+                .findLatestByRefreshTokenAndUser(refreshToken, currentUser)
+                .orElseThrow(() -> new ApiException(ErrorCode.AUTH_SESSION_EXPIRED));
 
-        if (currentUser == null || currentRefreshToken == null ||
-                currentRefreshToken.isRevoked() == true
-                || Instant.now().isAfter(currentRefreshToken.getExpiryDate()))
+        Instant now = Instant.now();
+        if (currentRefreshToken.isRevoked() || now.isAfter(currentRefreshToken.getExpiryDate())) {
             throw new ApiException(ErrorCode.AUTH_SESSION_EXPIRED);
+        }
 
         currentRefreshToken.setRevoked(true);
+        currentRefreshToken.setRevokedAt(now);
         this.refreshTokenService.update(currentRefreshToken);
 
-        ResponseCookie responseCookie = ResponseCookie
-                .from("refresh_token", null)
-                .httpOnly(true)
-                .secure(true)
-                .path("/")
-                .maxAge(0)
-                .sameSite("None")
-                .build();
+        ResponseCookie responseCookie = jwtUtil.buildClearRefreshTokenCookie();
 
-        AuthResponseDTO authDTO = new AuthResponseDTO();
-        authDTO = userMapper.convertToAuthResponseDTO(currentUser, null, null, responseCookie);
-
-        return authDTO;
+        return userMapper.convertToAuthResponseDTO(currentUser, null, null, responseCookie);
     }
 
     @Override

@@ -39,6 +39,8 @@ public class RefreshToken {
 
     private boolean isRevoked = false;
 
+    private Instant revokedAt;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private User user;

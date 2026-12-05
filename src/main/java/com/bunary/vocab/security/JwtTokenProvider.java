@@ -2,11 +2,12 @@ package com.bunary.vocab.security;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
@@ -43,14 +44,17 @@ public class JwtTokenProvider {
 
                 JwsHeader header = JwsHeader.with(this.jwtUtil.getMacAlgorithm()).build();
 
+                Map<String, Object> userClaim = new HashMap<>();
+                userClaim.put("email", user.getEmail() != null ? user.getEmail() : "");
+                userClaim.put("firstName", user.getFirstName() != null ? user.getFirstName() : "");
+                userClaim.put("lastName", user.getLastName() != null ? user.getLastName() : "");
+
                 JwtClaimsSet payload = JwtClaimsSet.builder()
+                                .id(UUID.randomUUID().toString())
                                 .issuedAt(now)
                                 .expiresAt(expiry)
                                 .subject(user.getId() + "")
-                                .claim("user", Map.of(
-                                                "email", user.getEmail(),
-                                                "firstName", user.getFirstName(),
-                                                "lastName", user.getLastName()))
+                                .claim("user", userClaim)
                                 .claim("roles", roles)
                                 .claim("permissions", permissions)
                                 .claim("scope", String.join(" ", permissions))
@@ -69,6 +73,7 @@ public class JwtTokenProvider {
                 JwsHeader header = JwsHeader.with(this.jwtUtil.getMacAlgorithm()).build();
 
                 JwtClaimsSet payload = JwtClaimsSet.builder()
+                                .id(UUID.randomUUID().toString())
                                 .issuedAt(now)
                                 .expiresAt(expiry)
                                 .subject(user.getId() + "")

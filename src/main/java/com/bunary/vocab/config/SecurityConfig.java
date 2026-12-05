@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -72,6 +73,8 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable()) // Chỉ dùng với MVC, còn Restful thì tắt do có thể cấu hình token thủ công
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(HttpMethod.GET, "/api/v1/yt-lessons", "/api/v1/yt-lessons/**")
+                        .permitAll()
                         .requestMatchers(
                                 "/api/v1/auth/register",
                                 "/api/v1/auth/login",
@@ -124,7 +127,12 @@ public class SecurityConfig {
 
             List<String> roles = jwt.getClaimAsStringList("roles");
             if (roles != null) {
-                roles.forEach(r -> authorities.add(new SimpleGrantedAuthority("ROLE_" + r)));
+                roles.forEach(r -> {
+                    if (r != null && !r.isBlank()) {
+                        String authority = r.startsWith("ROLE_") ? r : "ROLE_" + r;
+                        authorities.add(new SimpleGrantedAuthority(authority));
+                    }
+                });
             }
 
             List<String> permissions = jwt.getClaimAsStringList("permissions");
