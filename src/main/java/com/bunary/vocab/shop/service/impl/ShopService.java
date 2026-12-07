@@ -106,6 +106,10 @@ public class ShopService implements IShopService {
         UserItem userItem = userItemRepo.findByUserIdAndShopItem_Id(userId, itemId)
                 .orElseThrow(() -> new ApiException(ErrorCode.INVALID_REQUEST, "Bạn chưa sở hữu vật phẩm này"));
 
+        if (userItem.getShopItem().getCategory() == ShopCategory.PET_FOOD) {
+            throw new ApiException(ErrorCode.INVALID_REQUEST,
+                    "Hãy dùng thức ăn này để cho thú cưng ăn trong Hồ sơ của bạn");
+        }
         if (!userItem.getShopItem().isConsumable()) {
             throw new ApiException(ErrorCode.INVALID_REQUEST, "Vật phẩm này không phải vật phẩm tiêu hao");
         }

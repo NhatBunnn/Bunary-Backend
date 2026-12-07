@@ -22,11 +22,7 @@ public class ShopDataSeeder implements CommandLineRunner {
     @Override
     public void run(String... args) {
         if (shopItemRepo.count() > 0) {
-            if (shopItemRepo.findByCode("pwr-rank-shield").isEmpty()) {
-                shopItemRepo.save(item("pwr-rank-shield", "Rank Shield (x1)",
-                        "Tự động bảo vệ bậc giải đấu nếu bạn rơi vào khu vực giáng hạng cuối tuần.",
-                        ShopCategory.POWERUP, ItemRarity.RARE, CurrencyType.SPARK, 300, "shield", true));
-            }
+            seedMissingDefaults();
             return;
         }
 
@@ -59,10 +55,41 @@ public class ShopDataSeeder implements CommandLineRunner {
                         ShopCategory.POWERUP, ItemRarity.RARE, CurrencyType.SPARK, 300, "zap", true),
                 item("pwr-rank-shield", "Rank Shield (x1)",
                         "Tự động bảo vệ bậc giải đấu nếu bạn rơi vào khu vực giáng hạng cuối tuần.",
-                        ShopCategory.POWERUP, ItemRarity.RARE, CurrencyType.SPARK, 300, "shield", true)
+                        ShopCategory.POWERUP, ItemRarity.RARE, CurrencyType.SPARK, 300, "shield", true),
+                item("food-grass", "Cỏ tươi xanh (x1)",
+                        "Bữa ăn nhẹ cho Capybara, giúp hồi lại 16 giờ độ no (+2 tim).",
+                        ShopCategory.PET_FOOD, ItemRarity.COMMON, CurrencyType.SPARK, 50, "grass", true),
+                item("food-yuzu", "Quýt Yuzu (x1)",
+                        "Món khoái khẩu của Capybara, giúp hồi lại 32 giờ độ no (+4 tim).",
+                        ShopCategory.PET_FOOD, ItemRarity.RARE, CurrencyType.SPARK, 120, "yuzu", true),
+                item("food-watermelon", "Dưa hấu mát lạnh (x1)",
+                        "Bữa tiệc thịnh soạn giúp Capybara no căng bụng ngay lập tức (+6 tim).",
+                        ShopCategory.PET_FOOD, ItemRarity.EPIC, CurrencyType.SPARK, 220, "watermelon", true)
         );
 
         shopItemRepo.saveAll(defaults);
+    }
+
+    private void seedMissingDefaults() {
+        List<ShopItem> additions = List.of(
+                item("pwr-rank-shield", "Rank Shield (x1)",
+                        "Tự động bảo vệ bậc giải đấu nếu bạn rơi vào khu vực giáng hạng cuối tuần.",
+                        ShopCategory.POWERUP, ItemRarity.RARE, CurrencyType.SPARK, 300, "shield", true),
+                item("food-grass", "Cỏ tươi xanh (x1)",
+                        "Bữa ăn nhẹ cho Capybara, giúp hồi lại 16 giờ độ no (+2 tim).",
+                        ShopCategory.PET_FOOD, ItemRarity.COMMON, CurrencyType.SPARK, 50, "grass", true),
+                item("food-yuzu", "Quýt Yuzu (x1)",
+                        "Món khoái khẩu của Capybara, giúp hồi lại 32 giờ độ no (+4 tim).",
+                        ShopCategory.PET_FOOD, ItemRarity.RARE, CurrencyType.SPARK, 120, "yuzu", true),
+                item("food-watermelon", "Dưa hấu mát lạnh (x1)",
+                        "Bữa tiệc thịnh soạn giúp Capybara no căng bụng ngay lập tức (+6 tim).",
+                        ShopCategory.PET_FOOD, ItemRarity.EPIC, CurrencyType.SPARK, 220, "watermelon", true)
+        );
+        for (ShopItem candidate : additions) {
+            if (shopItemRepo.findByCode(candidate.getCode()).isEmpty()) {
+                shopItemRepo.save(candidate);
+            }
+        }
     }
 
     private ShopItem item(String code, String name, String desc, ShopCategory category,

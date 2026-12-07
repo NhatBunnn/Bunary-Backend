@@ -5,5 +5,6 @@ public enum ShopCategory {
     BANNER,
     PROFILE_EFFECT,
     NAMEPLATE,
-    POWERUP
+    POWERUP,
+    PET_FOOD
 }
