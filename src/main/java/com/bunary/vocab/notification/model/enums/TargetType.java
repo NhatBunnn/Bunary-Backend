@@ -7,4 +7,5 @@ public enum TargetType {
     USER,
     NONE,
     FRIENDSHIP,
+    BUN_SNAP,
 }

@@ -35,6 +35,11 @@ import com.bunary.vocab.media.model.enums.StorageProvider;
 import com.bunary.vocab.media.service.CloudflareR2Service;
 import com.bunary.vocab.media.service.CloudflareR2Service.R2UploadResult;
 import com.bunary.vocab.media.service.ImageProcessingService;
+import com.bunary.vocab.notification.dto.param.NotificationParam;
+import com.bunary.vocab.notification.model.enums.NotificationType;
+import com.bunary.vocab.notification.model.enums.TargetType;
+import com.bunary.vocab.notification.service.INotificationSvc;
+import com.bunary.vocab.user.dto.event.ActorEventDTO;
 import com.bunary.vocab.user.model.User;
 import com.bunary.vocab.post.model.Media;
 import com.bunary.vocab.post.model.enums.MediaTargetType;
@@ -46,7 +51,9 @@ import com.bunary.vocab.user.model.Friendship;
 import com.bunary.vocab.user.repository.FriendshipRepo;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class BunSnapService {
@@ -63,6 +70,7 @@ public class BunSnapService {
     private final ImageProcessingService imageProcessingService;
     private final CloudflareR2Service cloudflareR2Service;
     private final SecurityUtil securityUtil;
+    private final INotificationSvc notificationSvc;
 
     private User getCurrentUser() {
         UUID userId = securityUtil.getCurrentUserId();
@@ -216,16 +224,55 @@ public class BunSnapService {
     public BunSnapResDTO replyToSnap(Long snapId, String content) {
         User currentUser = getCurrentUser();
         BunSnap snap = getAccessibleSnap(snapId);
+        String cleanContent = content.trim();
 
         replyRepo.save(BunSnapReply.builder()
                 .snap(snap)
                 .user(currentUser)
-                .content(content.trim())
+                .content(cleanContent)
                 .build());
+
+        notifySnapAuthorOnComment(snap, currentUser, cleanContent);
 
         List<BunSnapReaction> reactions = reactionRepo.findBySnapIdIn(List.of(snapId));
         List<BunSnapReply> replies = replyRepo.findBySnapIdInOrderByCreatedAtAsc(List.of(snapId));
         return toDto(snap, currentUser.getId(), reactions, replies);
+    }
+
+    private void notifySnapAuthorOnComment(BunSnap snap, User commenter, String content) {
+        UUID authorId = snap.getAuthor().getId();
+        if (authorId.equals(commenter.getId())) {
+            return;
+        }
+
+        try {
+            String preview = content.length() > 60 ? content.substring(0, 60) + "..." : content;
+            String safePreview = preview
+                    .replace("&", "&amp;")
+                    .replace("<", "&lt;")
+                    .replace(">", "&gt;");
+
+            ActorEventDTO actor = ActorEventDTO.builder()
+                    .id(commenter.getId())
+                    .fullName(commenter.getFullName())
+                    .avatar(commenter.getAvatar())
+                    .username(commenter.getUsername())
+                    .build();
+
+            NotificationParam param = NotificationParam.builder()
+                    .actor(actor)
+                    .receiverId(authorId)
+                    .type(NotificationType.COMMENT)
+                    .targetType(TargetType.BUN_SNAP)
+                    .targetId(String.valueOf(snap.getId()))
+                    .title("Bình luận mới trên BunSnap")
+                    .message("đã bình luận về BunSnap của bạn: \"" + safePreview + "\"")
+                    .build();
+
+            notificationSvc.notifyUser(param);
+        } catch (Exception e) {
+            log.warn("Failed to send BunSnap comment notification for snap {}: {}", snap.getId(), e.getMessage());
+        }
     }
 
     @Transactional
