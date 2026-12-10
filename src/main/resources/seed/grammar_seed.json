@@ -1,0 +1,1322 @@
+[
+  {
+    "stt": "01",
+    "stageCode": "stage-1",
+    "en": "Parts of Speech",
+    "vi": "Các từ loại",
+    "scope": "Nouns, Verbs, Adjectives, Adverbs, Pronouns, Prepositions, Conjunctions, Interjections",
+    "isPublished": true,
+    "sortOrder": 1,
+    "groups": null,
+    "lessons": [
+      {
+        "slug": "main",
+        "orderLabel": "01",
+        "groupKey": null,
+        "groupLabel": null,
+        "en": "Parts of Speech",
+        "vi": "Các từ loại trong tiếng Anh",
+        "formula": "",
+        "intro": "Hiểu rõ vai trò của từng từ loại giúp bạn đặt từ đúng vị trí trong câu, đọc hiểu nhanh hơn và tránh lỗi chia sai dạng từ (word form).",
+        "xraySentences": [
+          {
+            "id": "s1",
+            "vi": "Cô gái trẻ nhanh chóng viết một bức thư dài.",
+            "tokens": [
+              {
+                "word": "The",
+                "pos": "det",
+                "label": "Mạo từ",
+                "note": "Xác định danh từ 'girl'"
+              },
+              {
+                "word": "young",
+                "pos": "adj",
+                "label": "Tính từ",
+                "note": "Bổ nghĩa cho danh từ 'girl'"
+              },
+              {
+                "word": "girl",
+                "pos": "noun",
+                "label": "Danh từ",
+                "note": "Chủ ngữ chính của câu"
+              },
+              {
+                "word": "quickly",
+                "pos": "adv",
+                "label": "Trạng từ",
+                "note": "Bổ nghĩa cho động từ 'wrote'"
+              },
+              {
+                "word": "wrote",
+                "pos": "verb",
+                "label": "Động từ",
+                "note": "Hành động chính (quá khứ của write)"
+              },
+              {
+                "word": "a",
+                "pos": "det",
+                "label": "Mạo từ",
+                "note": "Đi trước danh từ đếm được số ít 'letter'"
+              },
+              {
+                "word": "long",
+                "pos": "adj",
+                "label": "Tính từ",
+                "note": "Mô tả tính chất của 'letter'"
+              },
+              {
+                "word": "letter.",
+                "pos": "noun",
+                "label": "Danh từ",
+                "note": "Tân ngữ nhận hành động"
+              }
+            ]
+          },
+          {
+            "id": "s2",
+            "vi": "Anh ấy học rất chăm chỉ nhưng vẫn cảm thấy mệt vào buổi tối.",
+            "tokens": [
+              {
+                "word": "He",
+                "pos": "pron",
+                "label": "Đại từ",
+                "note": "Thay thế cho danh từ chỉ người nam"
+              },
+              {
+                "word": "studies",
+                "pos": "verb",
+                "label": "Động từ",
+                "note": "Hành động chính ở hiện tại đơn"
+              },
+              {
+                "word": "very",
+                "pos": "adv",
+                "label": "Trạng từ",
+                "note": "Bổ nghĩa mức độ cho trạng từ 'hard'"
+              },
+              {
+                "word": "hard",
+                "pos": "adv",
+                "label": "Trạng từ",
+                "note": "Bổ nghĩa cho động từ 'studies'"
+              },
+              {
+                "word": "but",
+                "pos": "conj",
+                "label": "Liên từ",
+                "note": "Nối hai vế tương phản"
+              },
+              {
+                "word": "feels",
+                "pos": "verb",
+                "label": "Động từ",
+                "note": "Động từ nối (linking verb)"
+              },
+              {
+                "word": "tired",
+                "pos": "adj",
+                "label": "Tính từ",
+                "note": "Mô tả trạng thái của chủ ngữ 'He'"
+              },
+              {
+                "word": "in",
+                "pos": "prep",
+                "label": "Giới từ",
+                "note": "Đi với cụm thời gian 'the evening'"
+              },
+              {
+                "word": "the",
+                "pos": "det",
+                "label": "Mạo từ",
+                "note": "Xác định danh từ 'evening'"
+              },
+              {
+                "word": "evening.",
+                "pos": "noun",
+                "label": "Danh từ",
+                "note": "Danh từ chỉ thời gian"
+              }
+            ]
+          }
+        ],
+        "posLegend": [
+          {
+            "key": "noun",
+            "label": "Danh từ (N)",
+            "color": "#0284c7",
+            "bg": "#f0f9ff"
+          },
+          {
+            "key": "verb",
+            "label": "Động từ (V)",
+            "color": "#059669",
+            "bg": "#ecfdf5"
+          },
+          {
+            "key": "adj",
+            "label": "Tính từ (Adj)",
+            "color": "#7c3aed",
+            "bg": "#f5f3ff"
+          },
+          {
+            "key": "adv",
+            "label": "Trạng từ (Adv)",
+            "color": "#d97706",
+            "bg": "#fffbeb"
+          },
+          {
+            "key": "pron",
+            "label": "Đại từ (Pron)",
+            "color": "#4f46e5",
+            "bg": "#eef2ff"
+          },
+          {
+            "key": "prep",
+            "label": "Giới từ (Prep)",
+            "color": "#e11d48",
+            "bg": "#fff1f2"
+          },
+          {
+            "key": "conj",
+            "label": "Liên từ (Conj)",
+            "color": "#0f766e",
+            "bg": "#f0fdfa"
+          },
+          {
+            "key": "det",
+            "label": "Mạo từ (Art)",
+            "color": "#4b5563",
+            "bg": "#f3f4f6"
+          }
+        ],
+        "sortOrder": 1,
+        "sections": [
+          {
+            "sectionKey": "part1",
+            "badge": "Phần 1",
+            "title": "1. Nhóm từ nội dung cốt lõi (N, V, Adj, Adv)",
+            "summary": "Đây là 4 từ loại mang nghĩa chính trong câu. Chỉ cần nắm vững 4 loại này là bạn hiểu được 80% ý nghĩa câu tiếng Anh.",
+            "quizLabel": "Làm bài tập Phần 1 (3 câu)",
+            "items": [
+              {
+                "type": "heading",
+                "level": 2,
+                "text": "1. Nhóm từ nội dung cốt lõi (N, V, Adj, Adv)"
+              },
+              {
+                "type": "paragraph",
+                "html": "Đây là 4 từ loại mang nghĩa chính trong câu. Chỉ cần nắm vững 4 loại này là bạn hiểu được 80% ý nghĩa câu tiếng Anh."
+              },
+              {
+                "type": "paragraph",
+                "html": "<strong>Danh từ (Noun — N):</strong> Chỉ người, vật, địa điểm, sự việc hoặc khái niệm. Thường làm Chủ ngữ hoặc Tân ngữ. <em>(-tion, -ment, -ness, -ity, -er/-or)</em>"
+              },
+              {
+                "type": "example",
+                "en": "Good education opens many doors.",
+                "vi": "Giáo dục tốt mở ra nhiều cánh cửa."
+              },
+              {
+                "type": "paragraph",
+                "html": "<strong>Động từ (Verb — V):</strong> Diễn tả hành động (run, write) hoặc trạng thái (be, seem, feel). <em>(-ize, -ate, -en, -ify)</em>"
+              },
+              {
+                "type": "example",
+                "en": "She designs mobile apps.",
+                "vi": "Cô ấy thiết kế các ứng dụng di động."
+              },
+              {
+                "type": "paragraph",
+                "html": "<strong>Tính từ (Adjective — Adj):</strong> Mô tả tính chất, đặc điểm của Danh từ hoặc đứng sau động từ nối (be, look, feel). <em>(-ful, -less, -ous, -ive, -able, -al)</em>"
+              },
+              {
+                "type": "example",
+                "en": "It was a creative solution.",
+                "vi": "Đó là một giải pháp sáng tạo."
+              },
+              {
+                "type": "paragraph",
+                "html": "<strong>Trạng từ (Adverb — Adv):</strong> Bổ nghĩa cho Động từ, Tính từ, Trạng từ khác hoặc cả câu (cách thức, mức độ, thời gian). <em>(Thường là Adj + -ly (quickly, carefully))</em>"
+              },
+              {
+                "type": "example",
+                "en": "He spoke clearly during the meeting.",
+                "vi": "Anh ấy nói rõ ràng trong suốt cuộc họp."
+              }
+            ],
+            "sortOrder": 1
+          },
+          {
+            "sectionKey": "part2",
+            "badge": "Phần 2",
+            "title": "2. Nhóm từ thay thế & kết nối (Pronoun, Preposition, Conjunction)",
+            "summary": "Nhóm từ này giúp câu văn mạch lạc, tránh lặp từ và liên kết các ý với nhau.",
+            "quizLabel": "Làm bài tập Phần 2 (3 câu)",
+            "items": [
+              {
+                "type": "heading",
+                "level": 2,
+                "text": "2. Nhóm từ thay thế & kết nối (Pronoun, Preposition, Conjunction)"
+              },
+              {
+                "type": "paragraph",
+                "html": "Nhóm từ này giúp câu văn mạch lạc, tránh lặp từ và liên kết các ý với nhau."
+              },
+              {
+                "type": "paragraph",
+                "html": "<strong>Đại từ (Pronoun — Pron):</strong> Dùng để thay thế cho Danh từ đã nhắc tới nhằm tránh lặp từ (I, you, we, they, he, she, it, them, mine...). <em>(I/me, he/him, she/her, they/them, this/that)</em>"
+              },
+              {
+                "type": "example",
+                "en": "Lan is my friend. She lives nearby.",
+                "vi": "Lan là bạn tôi. Cô ấy sống gần đây."
+              },
+              {
+                "type": "paragraph",
+                "html": "<strong>Giới từ (Preposition — Prep):</strong> Đứng trước Danh từ/V-ing để chỉ vị trí, thời gian hoặc phương hướng (in, on, at, for, with, between...). <em>(in, on, at, by, under, between, during)</em>"
+              },
+              {
+                "type": "example",
+                "en": "The keys are on the table.",
+                "vi": "Chìa khóa ở trên bàn."
+              },
+              {
+                "type": "paragraph",
+                "html": "<strong>Liên từ (Conjunction — Conj):</strong> Nối các từ, cụm từ hoặc mệnh đề với nhau (and, but, or, so, because, although...). <em>(and, but, so, because, although, while)</em>"
+              },
+              {
+                "type": "example",
+                "en": "I stayed home because it rained.",
+                "vi": "Tôi ở nhà vì trời mưa."
+              }
+            ],
+            "sortOrder": 2
+          },
+          {
+            "sectionKey": "part3",
+            "badge": "Phần 3",
+            "title": "3. Mạo từ, Từ hạn định & Mẹo đoán vị trí từ loại",
+            "summary": "Khi gặp một từ mới chưa biết nghĩa, bạn vẫn đoán được từ loại của nó dựa vào các từ đứng ngay trước hoặc sau nó.",
+            "quizLabel": "Làm bài tập Phần 3 (3 câu)",
+            "items": [
+              {
+                "type": "heading",
+                "level": 2,
+                "text": "3. Mạo từ, Từ hạn định & Mẹo đoán vị trí từ loại"
+              },
+              {
+                "type": "paragraph",
+                "html": "Khi gặp một từ mới chưa biết nghĩa, bạn vẫn đoán được từ loại của nó dựa vào các từ đứng ngay trước hoặc sau nó."
+              },
+              {
+                "type": "paragraph",
+                "html": "<strong>Mạo từ & Từ hạn định (Articles & Determiners):</strong> Đứng đầu cụm danh từ để giới hạn hoặc xác định danh từ (a, an, the, this, my, some, many...). <em>(a / an / the / my / your / some / many)</em>"
+              },
+              {
+                "type": "example",
+                "en": "An apple a day keeps the doctor away.",
+                "vi": "Mỗi ngày một quả táo giúp tránh xa bác sĩ."
+              },
+              {
+                "type": "paragraph",
+                "html": "<strong>Thán từ (Interjection — Interj):</strong> Bộc lộ cảm xúc bất ngờ, thường đứng độc lập và có dấu chấm than (Wow!, Oh!, Oops!, Hey!). <em>(Wow!, Oh!, Alas!, Ouch!)</em>"
+              },
+              {
+                "type": "example",
+                "en": "Wow! That view is breathtaking.",
+                "vi": "Chà! Khung cảnh đó thật ngoạn mục."
+              },
+              {
+                "type": "paragraph",
+                "html": "<strong>Quy tắc vị trí vàng: Det + Adj + Noun:</strong> Sau mạo từ (a/an/the) hoặc tính từ sở hữu (my/his/their) chắc chắn phải kết thúc bằng một Danh từ. <em>(a [Adj] + [Noun] | Verb + [Adv])</em>"
+              },
+              {
+                "type": "example",
+                "en": "a very [interesting] [book]",
+                "vi": "Sau 'a' là cụm danh từ với danh từ chính 'book'."
+              }
+            ],
+            "sortOrder": 3
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "stt": "02",
+    "stageCode": "stage-1",
+    "en": "Sentence Elements",
+    "vi": "Thành phần câu",
+    "scope": "Subject, Predicate, Object, Complement, Adverbial",
+    "isPublished": false,
+    "sortOrder": 2,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "03",
+    "stageCode": "stage-1",
+    "en": "Basic Sentence Structures",
+    "vi": "Cấu trúc câu cơ bản",
+    "scope": "S + V, S + V + O, S + Be + Adj, S + V + O + O, S + V + O + C",
+    "isPublished": false,
+    "sortOrder": 3,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "04",
+    "stageCode": "stage-1",
+    "en": "Nouns",
+    "vi": "Danh từ",
+    "scope": "Common, Proper, Concrete, Abstract, Singular, Plural, Countable, Uncountable, Collective, Compound Nouns",
+    "isPublished": false,
+    "sortOrder": 4,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "05",
+    "stageCode": "stage-1",
+    "en": "Articles",
+    "vi": "Mạo từ",
+    "scope": "A, An, The, Zero Article và các quy tắc sử dụng",
+    "isPublished": false,
+    "sortOrder": 5,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "06",
+    "stageCode": "stage-1",
+    "en": "Determiners",
+    "vi": "Từ hạn định",
+    "scope": "Demonstratives, Possessive Determiners, Each, Every, Both, All, Either, Neither",
+    "isPublished": false,
+    "sortOrder": 6,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "07",
+    "stageCode": "stage-1",
+    "en": "Pronouns",
+    "vi": "Đại từ",
+    "scope": "Personal, Object, Possessive, Reflexive, Demonstrative, Indefinite, Relative Pronouns",
+    "isPublished": false,
+    "sortOrder": 7,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "08",
+    "stageCode": "stage-1",
+    "en": "Possessive Structures",
+    "vi": "Cấu trúc sở hữu",
+    "scope": "Possessive Adjectives, Possessive Pronouns, Possessive 's, Of-genitive",
+    "isPublished": false,
+    "sortOrder": 8,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "09",
+    "stageCode": "stage-1",
+    "en": "Verb Forms",
+    "vi": "Các dạng động từ",
+    "scope": "V1, V2, V3, V-ing, To-infinitive, Bare Infinitive và cách chia động từ",
+    "isPublished": false,
+    "sortOrder": 9,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "10",
+    "stageCode": "stage-1",
+    "en": "Be, Have & Do",
+    "vi": "Các động từ cơ bản",
+    "scope": "Động từ chính, trợ động từ và cách sử dụng Be, Have, Do",
+    "isPublished": false,
+    "sortOrder": 10,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "11",
+    "stageCode": "stage-1",
+    "en": "Adjectives",
+    "vi": "Tính từ",
+    "scope": "Chức năng, vị trí, tính từ mô tả, tính từ đuôi -ed/-ing",
+    "isPublished": false,
+    "sortOrder": 11,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "12",
+    "stageCode": "stage-1",
+    "en": "Adverbs",
+    "vi": "Trạng từ",
+    "scope": "Adverbs of Manner, Time, Frequency, Degree, Place",
+    "isPublished": false,
+    "sortOrder": 12,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "13",
+    "stageCode": "stage-1",
+    "en": "Basic Word Order",
+    "vi": "Trật tự từ cơ bản",
+    "scope": "Subject–Verb–Object Order, vị trí tính từ, trạng từ, danh từ bổ nghĩa",
+    "isPublished": false,
+    "sortOrder": 13,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "14",
+    "stageCode": "stage-1",
+    "en": "Sentence Types & Functions",
+    "vi": "Các loại và chức năng câu",
+    "scope": "Declarative, Interrogative, Imperative, Exclamatory Sentences",
+    "isPublished": false,
+    "sortOrder": 14,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "15",
+    "stageCode": "stage-2",
+    "en": "English Tenses",
+    "vi": "Các thì tiếng Anh",
+    "scope": "12 thì: Present, Past, Future; Simple, Continuous, Perfect, Perfect Continuous",
+    "isPublished": true,
+    "sortOrder": 15,
+    "groups": [
+      {
+        "key": "all",
+        "label": "Tất cả (12)"
+      },
+      {
+        "key": "present",
+        "label": "Hiện tại (4)"
+      },
+      {
+        "key": "past",
+        "label": "Quá khứ (4)"
+      },
+      {
+        "key": "future",
+        "label": "Tương lai (4)"
+      }
+    ],
+    "lessons": [
+      {
+        "slug": "present-simple",
+        "orderLabel": "01",
+        "groupKey": "present",
+        "groupLabel": "Hiện tại",
+        "en": "Present Simple",
+        "vi": "Hiện tại đơn",
+        "formula": "S + V(s/es) + O",
+        "intro": "Diễn tả thói quen hàng ngày, sự thật hiển nhiên và lịch trình cố định.",
+        "xraySentences": [
+          {
+            "id": "x1",
+            "vi": "Cô ấy thường uống cà phê mỗi sáng.",
+            "tokens": [
+              {
+                "word": "She",
+                "pos": "subj",
+                "label": "Chủ ngữ",
+                "note": "Ngôi thứ 3 số ít"
+              },
+              {
+                "word": "usually",
+                "pos": "sig",
+                "label": "Dấu hiệu",
+                "note": "Trạng từ tần suất"
+              },
+              {
+                "word": "drinks",
+                "pos": "verb",
+                "label": "Động từ + s",
+                "note": "Chia theo 'She'"
+              },
+              {
+                "word": "coffee",
+                "pos": "subj",
+                "label": "Tân ngữ",
+                "note": "Danh từ không đếm được"
+              },
+              {
+                "word": "every morning.",
+                "pos": "sig",
+                "label": "Dấu hiệu",
+                "note": "Lặp lại mỗi sáng"
+              }
+            ]
+          }
+        ],
+        "posLegend": [
+          {
+            "key": "subj",
+            "label": "Chủ ngữ (S)",
+            "color": "#0284c7",
+            "bg": "#f0f9ff"
+          },
+          {
+            "key": "aux",
+            "label": "Trợ động từ",
+            "color": "#7c3aed",
+            "bg": "#f5f3ff"
+          },
+          {
+            "key": "verb",
+            "label": "Động từ chính",
+            "color": "#059669",
+            "bg": "#ecfdf5"
+          },
+          {
+            "key": "sig",
+            "label": "Dấu hiệu",
+            "color": "#d97706",
+            "bg": "#fffbeb"
+          }
+        ],
+        "sortOrder": 1,
+        "sections": [
+          {
+            "sectionKey": "concept",
+            "badge": "Phần 1",
+            "title": "1. Khái niệm và cách dùng Thì Hiện tại đơn",
+            "summary": "Diễn tả thói quen lặp lại, sự thật hiển nhiên và lịch trình cố định.",
+            "quizLabel": "",
+            "sortOrder": 1,
+            "items": [
+              {
+                "type": "heading",
+                "level": 1,
+                "text": "1. Khái niệm và cách dùng Thì Hiện tại đơn"
+              },
+              {
+                "type": "paragraph",
+                "html": "Thì <strong>Hiện tại đơn (Present Simple)</strong> dùng để diễn tả những thói quen lặp lại hàng ngày, sự thật hiển nhiên hoặc lịch trình cố định như giờ tàu xe chạy."
+              },
+              {
+                "type": "formula",
+                "label": "Công thức ngữ pháp",
+                "code": "(+) S + V(s/es) + O  |  (-) S + don't / doesn't + V  |  (?) Do / Does + S + V?"
+              }
+            ]
+          },
+          {
+            "sectionKey": "rules",
+            "badge": "Phần 2",
+            "title": "2. Quy tắc chia động từ ngôi thứ 3 số ít",
+            "summary": "Cách thêm -s, -es, -ies với He, She, It.",
+            "quizLabel": "",
+            "sortOrder": 2,
+            "items": [
+              {
+                "type": "heading",
+                "level": 2,
+                "text": "2. Quy tắc chia động từ ngôi thứ 3 số ít"
+              },
+              {
+                "type": "paragraph",
+                "html": "Với chủ ngữ số ít (<em>He, She, It</em>), động từ thường phải thêm đuôi <strong>-s</strong> hoặc <strong>-es</strong> theo bảng tóm tắt dưới đây:"
+              },
+              {
+                "type": "table",
+                "headers": [
+                  "Trường hợp",
+                  "Quy tắc chia",
+                  "Ví dụ minh họa"
+                ],
+                "rows": [
+                  [
+                    "Đa số động từ",
+                    "Thêm -s vào cuối",
+                    "work → works, read → reads"
+                  ],
+                  [
+                    "Kết thúc bằng o, s, ch, x, sh, z",
+                    "Thêm -es vào cuối",
+                    "go → goes, watch → watches"
+                  ],
+                  [
+                    "Phụ âm + y",
+                    "Đổi y thành -ies",
+                    "study → studies"
+                  ]
+                ]
+              },
+              {
+                "type": "example",
+                "en": "She usually drinks a cup of coffee before starting work.",
+                "vi": "Cô ấy thường uống một tách cà phê trước khi bắt đầu làm việc."
+              },
+              {
+                "type": "note",
+                "html": "<strong>Lưu ý quan trọng:</strong> Khi đã mượn trợ động từ <em>doesn't</em> hoặc <em>Does</em>, động từ chính phía sau luôn giữ ở dạng nguyên mẫu (không thêm -s/-es nữa)."
+              }
+            ]
+          },
+          {
+            "sectionKey": "signals",
+            "badge": "Phần 3",
+            "title": "3. Dấu hiệu nhận biết thường gặp",
+            "summary": "Trạng từ tần suất và cụm từ chỉ chu kỳ.",
+            "quizLabel": "",
+            "sortOrder": 3,
+            "items": [
+              {
+                "type": "heading",
+                "level": 3,
+                "text": "3. Dấu hiệu nhận biết thường gặp"
+              },
+              {
+                "type": "list",
+                "ordered": false,
+                "items": [
+                  "Các trạng từ tần suất: <mark>always, usually, often, sometimes, never</mark>",
+                  "Cụm từ chỉ chu kỳ: every day, every week, twice a month"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "slug": "past-simple",
+        "orderLabel": "02",
+        "groupKey": "past",
+        "groupLabel": "Nhóm Quá khứ (Past)",
+        "en": "Past Simple",
+        "vi": "Thì Quá khứ đơn",
+        "formula": "S + V2/V-ed | S + was/were",
+        "intro": "Diễn tả hành động đã xảy ra và kết thúc hoàn toàn tại một thời điểm xác định trong quá khứ.",
+        "xraySentences": [],
+        "posLegend": [],
+        "sortOrder": 2,
+        "sections": [
+          {
+            "sectionKey": "concept",
+            "badge": "Phần 1",
+            "title": "1. Khái niệm và cách dùng Thì Quá khứ đơn",
+            "summary": "Diễn tả hành động đã xảy ra và chấm dứt hẳn trong quá khứ.",
+            "quizLabel": "",
+            "sortOrder": 1,
+            "items": [
+              {
+                "type": "heading",
+                "level": 1,
+                "text": "1. Khái niệm và cách dùng Thì Quá khứ đơn"
+              },
+              {
+                "type": "paragraph",
+                "html": "Thì <strong>Quá khứ đơn (Past Simple)</strong> dùng để diễn tả hành động đã xảy ra và <strong>chấm dứt hoàn toàn</strong> trong quá khứ, thường đi kèm mốc thời gian cụ thể hoặc chuỗi hành động nối tiếp nhau trong quá khứ."
+              },
+              {
+                "type": "formula",
+                "label": "Công thức Động từ thường",
+                "code": "(+) S + V2/V-ed + O  |  (-) S + didn't + V  |  (?) Did + S + V?"
+              },
+              {
+                "type": "formula",
+                "label": "Công thức Động từ To Be",
+                "code": "(+) S + was/were + N/Adj  |  (-) S + wasn't/weren't + N/Adj  |  (?) Was/Were + S + N/Adj?"
+              }
+            ]
+          },
+          {
+            "sectionKey": "rules",
+            "badge": "Phần 2",
+            "title": "2. Quy tắc thêm -ed & Động từ bất quy tắc",
+            "summary": "Cách chia động từ có quy tắc (-ed) và lưu ý động từ bất quy tắc (V2).",
+            "quizLabel": "",
+            "sortOrder": 2,
+            "items": [
+              {
+                "type": "heading",
+                "level": 2,
+                "text": "2. Quy tắc thêm -ed & Động từ bất quy tắc"
+              },
+              {
+                "type": "paragraph",
+                "html": "Với động từ có quy tắc, ta thêm đuôi <strong>-ed</strong> theo bảng dưới đây. Với động từ bất quy tắc, cần tra cột 2 (<em>V2</em>) trong bảng động từ bất quy tắc."
+              },
+              {
+                "type": "table",
+                "headers": [
+                  "Trường hợp",
+                  "Quy tắc chia",
+                  "Ví dụ minh họa"
+                ],
+                "rows": [
+                  [
+                    "Đa số động từ",
+                    "Thêm -ed vào cuối",
+                    "work → worked, clean → cleaned"
+                  ],
+                  [
+                    "Tận cùng bằng -e",
+                    "Chỉ thêm -d",
+                    "live → lived, love → loved"
+                  ],
+                  [
+                    "Phụ âm + y",
+                    "Đổi y thành -ied",
+                    "study → studied, try → tried"
+                  ],
+                  [
+                    "1 âm tiết: Phụ âm-Nguyên âm-Phụ âm",
+                    "Gấp đôi phụ âm cuối + -ed",
+                    "stop → stopped, plan → planned"
+                  ],
+                  [
+                    "Bất quy tắc (V2)",
+                    "Học thuộc dạng cột 2",
+                    "go → went, see → saw, buy → bought"
+                  ]
+                ]
+              },
+              {
+                "type": "example",
+                "en": "We visited Da Lat and took many photos last summer.",
+                "vi": "Chúng tôi đã đi thăm Đà Lạt và chụp rất nhiều ảnh vào mùa hè năm ngoái."
+              },
+              {
+                "type": "note",
+                "html": "<strong>Lưu ý quan trọng:</strong> Trong câu phủ định và câu hỏi đã mượn trợ động từ <em>didn't</em> hoặc <em>Did</em>, động từ chính phía sau luôn trả về <strong>nguyên mẫu (V1)</strong> — không chia V2/V-ed nữa."
+              }
+            ]
+          },
+          {
+            "sectionKey": "signals",
+            "badge": "Phần 3",
+            "title": "3. Dấu hiệu nhận biết thường gặp",
+            "summary": "Các từ chỉ thời gian trong quá khứ.",
+            "quizLabel": "",
+            "sortOrder": 3,
+            "items": [
+              {
+                "type": "heading",
+                "level": 3,
+                "text": "3. Dấu hiệu nhận biết thường gặp"
+              },
+              {
+                "type": "list",
+                "ordered": false,
+                "items": [
+                  "Từ chỉ ngày/thời điểm: <mark>yesterday</mark> (hôm qua), <mark>this morning</mark> (sáng nay - đã qua)",
+                  "Cụm với <strong>last</strong>: last night, last week, last month, last year",
+                  "Cụm với <strong>ago</strong>: two days ago, a week ago, five years ago",
+                  "Mốc thời gian trong quá khứ: in 2020, in the 1990s, when I was a child"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "stt": "16",
+    "stageCode": "stage-2",
+    "en": "Question Formation",
+    "vi": "Cách đặt câu hỏi",
+    "scope": "Yes/No Questions, Wh-Questions, Subject & Object Questions, Alternative Questions, Indirect Questions",
+    "isPublished": false,
+    "sortOrder": 16,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "17",
+    "stageCode": "stage-2",
+    "en": "Negation",
+    "vi": "Cấu trúc phủ định",
+    "scope": "Not, No, Never, Neither, Nor, Negative Sentences và các cấu trúc phủ định cơ bản",
+    "isPublished": false,
+    "sortOrder": 17,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "18",
+    "stageCode": "stage-2",
+    "en": "Imperative & Exclamatory Structures",
+    "vi": "Câu mệnh lệnh và cảm thán",
+    "scope": "Commands, Requests, Suggestions, Instructions, What...!, How...!",
+    "isPublished": false,
+    "sortOrder": 18,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "19",
+    "stageCode": "stage-2",
+    "en": "There Be Structures",
+    "vi": "Cấu trúc There",
+    "scope": "There is, There are, There was, There will be và các dạng liên quan",
+    "isPublished": false,
+    "sortOrder": 19,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "20",
+    "stageCode": "stage-2",
+    "en": "Quantifiers",
+    "vi": "Từ chỉ số lượng",
+    "scope": "Some, Any, Much, Many, Few, Little, A lot of, Plenty of, Enough, Several",
+    "isPublished": false,
+    "sortOrder": 20,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "21",
+    "stageCode": "stage-2",
+    "en": "Prepositions",
+    "vi": "Giới từ",
+    "scope": "Prepositions of Time, Place, Direction, Movement, Manner",
+    "isPublished": false,
+    "sortOrder": 21,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "22",
+    "stageCode": "stage-2",
+    "en": "Conjunctions",
+    "vi": "Liên từ",
+    "scope": "Coordinating, Subordinating, Correlative Conjunctions",
+    "isPublished": false,
+    "sortOrder": 22,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "23",
+    "stageCode": "stage-2",
+    "en": "Linking Words & Discourse Markers",
+    "vi": "Từ nối",
+    "scope": "Addition, Contrast, Cause, Effect, Sequence, Conclusion",
+    "isPublished": false,
+    "sortOrder": 23,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "24",
+    "stageCode": "stage-2",
+    "en": "Comparisons",
+    "vi": "Câu so sánh",
+    "scope": "Comparative, Superlative, Equality, Inequality, Double Comparatives",
+    "isPublished": false,
+    "sortOrder": 24,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "25",
+    "stageCode": "stage-2",
+    "en": "Subject–Verb Agreement",
+    "vi": "Hòa hợp chủ ngữ và động từ",
+    "scope": "Quy tắc chia động từ theo chủ ngữ đơn, phức hợp, danh từ tập hợp và trường hợp đặc biệt",
+    "isPublished": false,
+    "sortOrder": 25,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "26",
+    "stageCode": "stage-2",
+    "en": "Sentence Structures",
+    "vi": "Các cấu trúc câu",
+    "scope": "Simple, Compound, Complex, Compound-Complex Sentences",
+    "isPublished": false,
+    "sortOrder": 26,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "27",
+    "stageCode": "stage-3",
+    "en": "Modal Verbs",
+    "vi": "Động từ khuyết thiếu",
+    "scope": "Can, Could, May, Might, Must, Should, Would, Shall, Ought to, Have to, Need to",
+    "isPublished": false,
+    "sortOrder": 27,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "28",
+    "stageCode": "stage-3",
+    "en": "Gerunds & Infinitives",
+    "vi": "Danh động từ và động từ nguyên mẫu",
+    "scope": "Gerunds, To-infinitives, Bare Infinitives và các động từ đi kèm",
+    "isPublished": false,
+    "sortOrder": 28,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "29",
+    "stageCode": "stage-3",
+    "en": "Phrasal & Multi-word Verbs",
+    "vi": "Cụm động từ",
+    "scope": "Phrasal Verbs, Prepositional Verbs, Phrasal-prepositional Verbs",
+    "isPublished": false,
+    "sortOrder": 29,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "30",
+    "stageCode": "stage-3",
+    "en": "Conditional Sentences",
+    "vi": "Câu điều kiện",
+    "scope": "Zero, First, Second, Third Conditionals và các dạng điều kiện hỗn hợp cơ bản",
+    "isPublished": false,
+    "sortOrder": 30,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "31",
+    "stageCode": "stage-3",
+    "en": "Wish & If Only",
+    "vi": "Câu ước",
+    "scope": "Wishes about Present, Past, Future và các cấu trúc liên quan",
+    "isPublished": false,
+    "sortOrder": 31,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "32",
+    "stageCode": "stage-3",
+    "en": "Passive Voice",
+    "vi": "Câu bị động",
+    "scope": "Passive Voice ở các thì, với Modal Verbs, Get-passive và các cấu trúc bị động thông dụng",
+    "isPublished": false,
+    "sortOrder": 32,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "33",
+    "stageCode": "stage-3",
+    "en": "Reported Speech",
+    "vi": "Câu tường thuật",
+    "scope": "Reported Statements, Questions, Commands, Requests, Suggestions và Reporting Verbs",
+    "isPublished": false,
+    "sortOrder": 33,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "34",
+    "stageCode": "stage-3",
+    "en": "Relative Clauses",
+    "vi": "Mệnh đề quan hệ",
+    "scope": "Defining, Non-defining Relative Clauses; Who, Whom, Which, That, Whose, Where, When",
+    "isPublished": false,
+    "sortOrder": 34,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "35",
+    "stageCode": "stage-3",
+    "en": "Question Tags & Short Answers",
+    "vi": "Câu hỏi đuôi và câu trả lời ngắn",
+    "scope": "Question Tags, Affirmative & Negative Short Answers, So do I, Neither do I",
+    "isPublished": false,
+    "sortOrder": 35,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "36",
+    "stageCode": "stage-3",
+    "en": "Causative Structures",
+    "vi": "Cấu trúc nhờ vả",
+    "scope": "Have/Get something done, Have/Get somebody do something, Make, Let, Get",
+    "isPublished": false,
+    "sortOrder": 36,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "37",
+    "stageCode": "stage-3",
+    "en": "Stative & Dynamic Verbs",
+    "vi": "Động từ trạng thái và hành động",
+    "scope": "Stative Verbs, Dynamic Verbs, Verbs with Multiple Meanings",
+    "isPublished": false,
+    "sortOrder": 37,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "38",
+    "stageCode": "stage-3",
+    "en": "Adjective & Adverb Placement",
+    "vi": "Vị trí tính từ và trạng từ",
+    "scope": "Adjective Order, Adverb Position, Adjective Complements, Adverb Placement",
+    "isPublished": false,
+    "sortOrder": 38,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "39",
+    "stageCode": "stage-3",
+    "en": "Verb Patterns & Prepositional Phrases",
+    "vi": "Cấu trúc động từ và cụm giới từ",
+    "scope": "Verb + Object, Verb + Preposition, Verb + Complement, Prepositional Phrases",
+    "isPublished": false,
+    "sortOrder": 39,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "40",
+    "stageCode": "stage-4",
+    "en": "Noun Clauses",
+    "vi": "Mệnh đề danh từ",
+    "scope": "That, Whether, If, Wh-words và chức năng của mệnh đề danh từ",
+    "isPublished": false,
+    "sortOrder": 40,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "41",
+    "stageCode": "stage-4",
+    "en": "Adverbial Clauses",
+    "vi": "Mệnh đề trạng ngữ",
+    "scope": "Clauses of Time, Reason, Purpose, Condition, Concession, Result, Comparison",
+    "isPublished": false,
+    "sortOrder": 41,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "42",
+    "stageCode": "stage-4",
+    "en": "Participle Clauses",
+    "vi": "Mệnh đề phân từ",
+    "scope": "Present Participle, Past Participle, Perfect Participle",
+    "isPublished": false,
+    "sortOrder": 42,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "43",
+    "stageCode": "stage-4",
+    "en": "Reduced Clauses",
+    "vi": "Mệnh đề rút gọn",
+    "scope": "Reduced Relative Clauses, Reduced Adverbial Clauses và các cấu trúc rút gọn",
+    "isPublished": false,
+    "sortOrder": 43,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "44",
+    "stageCode": "stage-4",
+    "en": "Advanced Relative Structures",
+    "vi": "Cấu trúc quan hệ nâng cao",
+    "scope": "Preposition + Relative Pronoun, Relative Adverbs, Sentential Relative Clauses",
+    "isPublished": false,
+    "sortOrder": 44,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "45",
+    "stageCode": "stage-4",
+    "en": "Inversion",
+    "vi": "Đảo ngữ",
+    "scope": "Negative Inversion, Only Inversion, So/Such Inversion, Conditional Inversion",
+    "isPublished": false,
+    "sortOrder": 45,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "46",
+    "stageCode": "stage-4",
+    "en": "Emphasis & Cleft Sentences",
+    "vi": "Câu nhấn mạnh và câu chẻ",
+    "scope": "It-cleft, What-cleft, Do-emphasis, Fronting và các cấu trúc nhấn mạnh",
+    "isPublished": false,
+    "sortOrder": 46,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "47",
+    "stageCode": "stage-4",
+    "en": "Subjunctive Mood",
+    "vi": "Thức giả định",
+    "scope": "Suggest that, Recommend that, It is essential that, Were-subjunctive",
+    "isPublished": false,
+    "sortOrder": 47,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "48",
+    "stageCode": "stage-4",
+    "en": "Advanced Modality & Conditionals",
+    "vi": "Tình thái và câu điều kiện nâng cao",
+    "scope": "Must have, Might have, Could have, Should have, Needn't have, Mixed Conditionals",
+    "isPublished": false,
+    "sortOrder": 48,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "49",
+    "stageCode": "stage-5",
+    "en": "Advanced Determiners & Quantification",
+    "vi": "Từ hạn định và lượng từ nâng cao",
+    "scope": "Either, Neither, Both, All, Each, Every, Other, Another, The Other, Advanced Quantifiers",
+    "isPublished": false,
+    "sortOrder": 49,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "50",
+    "stageCode": "stage-5",
+    "en": "Modifiers & Advanced Word Order",
+    "vi": "Bổ nghĩa và trật tự từ nâng cao",
+    "scope": "Premodifiers, Postmodifiers, Multiple Modifiers, Adjective Phrases, Adverbial Placement",
+    "isPublished": false,
+    "sortOrder": 50,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "51",
+    "stageCode": "stage-5",
+    "en": "Parallel Structures",
+    "vi": "Cấu trúc song song",
+    "scope": "Parallelism, Correlative Structures, Faulty Parallelism",
+    "isPublished": false,
+    "sortOrder": 51,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "52",
+    "stageCode": "stage-5",
+    "en": "Ellipsis & Substitution",
+    "vi": "Lược bỏ và thay thế",
+    "scope": "So, Neither, Do so, One/Ones, Substitution, Structural Ellipsis",
+    "isPublished": false,
+    "sortOrder": 52,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "53",
+    "stageCode": "stage-5",
+    "en": "Advanced Negation & Grammar Distinctions",
+    "vi": "Phủ định và các cấu trúc dễ nhầm lẫn",
+    "scope": "Partial Negation, Negative Raising, Say/Tell, Make/Do, Used to/Be used to, Since/For, During/While",
+    "isPublished": false,
+    "sortOrder": 53,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "54",
+    "stageCode": "stage-5",
+    "en": "Fronting & Dislocation",
+    "vi": "Đưa thành phần lên đầu câu",
+    "scope": "Fronting, Left Dislocation, Right Dislocation, Marked Word Order",
+    "isPublished": false,
+    "sortOrder": 54,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "55",
+    "stageCode": "stage-5",
+    "en": "Advanced Grammar Patterns & Colligation",
+    "vi": "Mẫu cấu trúc và kết hợp ngữ pháp",
+    "scope": "Verb Patterns, Noun Patterns, Adjective Patterns, Grammatical Collocations, Colligation",
+    "isPublished": false,
+    "sortOrder": 55,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "56",
+    "stageCode": "stage-6",
+    "en": "Nominalisation",
+    "vi": "Danh hóa",
+    "scope": "Nominalisation of Verbs and Adjectives, Complex Noun Phrases, Academic Nominal Groups",
+    "isPublished": false,
+    "sortOrder": 56,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "57",
+    "stageCode": "stage-6",
+    "en": "Academic Grammar & Stance",
+    "vi": "Ngữ pháp học thuật và lập trường",
+    "scope": "Hedging, Boosting, Qualification, Evidentiality, Impersonal Constructions, Stance Expressions",
+    "isPublished": false,
+    "sortOrder": 57,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "58",
+    "stageCode": "stage-6",
+    "en": "Register & Grammatical Variation",
+    "vi": "Văn phong và biến thể ngữ pháp",
+    "scope": "Formal & Informal Grammar, Spoken & Written Grammar, Regional and Contextual Variation",
+    "isPublished": false,
+    "sortOrder": 58,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "59",
+    "stageCode": "stage-6",
+    "en": "Information Structure",
+    "vi": "Cấu trúc thông tin",
+    "scope": "Theme, Rheme, Given Information, New Information, Information Packaging",
+    "isPublished": false,
+    "sortOrder": 59,
+    "groups": null,
+    "lessons": []
+  },
+  {
+    "stt": "60",
+    "stageCode": "stage-6",
+    "en": "Discourse Grammar",
+    "vi": "Ngữ pháp diễn ngôn",
+    "scope": "Cohesion, Coherence, Reference, Substitution, Ellipsis, Discourse Markers, Spoken Grammar",
+    "isPublished": false,
+    "sortOrder": 60,
+    "groups": null,
+    "lessons": []
+  }
+]

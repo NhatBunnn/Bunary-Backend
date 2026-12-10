@@ -73,7 +73,8 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable()) // Chỉ dùng với MVC, còn Restful thì tắt do có thể cấu hình token thủ công
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.GET, "/api/v1/yt-lessons", "/api/v1/yt-lessons/**")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/yt-lessons", "/api/v1/yt-lessons/**",
+                                "/api/v1/grammar", "/api/v1/grammar/**")
                         .permitAll()
                         .requestMatchers(
                                 "/api/v1/auth/register",
