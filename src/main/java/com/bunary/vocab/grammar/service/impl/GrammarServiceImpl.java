@@ -102,6 +102,8 @@ public class GrammarServiceImpl implements GrammarService {
                         .contentHtml(lDto.getContentHtml())
                         .xraySentencesJson(lDto.getXraySentences())
                         .posLegendJson(lDto.getPosLegend())
+                        .canonicalExercisesJson(lDto.getCanonicalExercises())
+                        .enabledModesJson(lDto.getEnabledModes())
                         .sortOrder(lessonIdx++)
                         .sections(new ArrayList<>())
                         .build();
@@ -165,6 +167,8 @@ public class GrammarServiceImpl implements GrammarService {
                         .contentHtml(includeDeepSections ? l.getContentHtml() : null)
                         .xraySentences(includeDeepSections ? l.getXraySentencesJson() : null)
                         .posLegend(includeDeepSections ? l.getPosLegendJson() : null)
+                        .canonicalExercises(includeDeepSections ? l.getCanonicalExercisesJson() : null)
+                        .enabledModes(includeDeepSections ? l.getEnabledModesJson() : null)
                         .sections(includeDeepSections
                                 ? l.getSections().stream()
                                         .map(s -> GrammarSectionDTO.builder()

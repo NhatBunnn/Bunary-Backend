@@ -24,5 +24,7 @@ public class GrammarLessonDTO {
     private String contentHtml;
     private List<Map<String, Object>> xraySentences;
     private List<Map<String, Object>> posLegend;
+    private List<Map<String, Object>> canonicalExercises;
+    private List<String> enabledModes;
     private List<GrammarSectionDTO> sections;
 }

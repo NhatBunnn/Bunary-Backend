@@ -90,6 +90,14 @@ public class GrammarLesson extends BaseEntity {
     @Column(columnDefinition = "JSON")
     private List<Map<String, Object>> posLegendJson;
 
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(columnDefinition = "JSON")
+    private List<Map<String, Object>> canonicalExercisesJson;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(columnDefinition = "JSON")
+    private List<String> enabledModesJson;
+
     @Builder.Default
     @Column(nullable = false)
     private Integer sortOrder = 0;
