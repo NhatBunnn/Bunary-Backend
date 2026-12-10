@@ -27,8 +27,7 @@ jobs:
 
       - name: Build JAR with Maven
         run: |
-          chmod +x mvnw
-          ./mvnw clean package -DskipTests
+          mvn clean package -DskipTests
           mv target/*.jar target/app.jar
 
       - name: Backup old JAR on VPS
