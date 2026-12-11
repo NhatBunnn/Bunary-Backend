@@ -109,6 +109,8 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOriginPatterns(List.of(
                 frontendUrl,
+                "https://bunary.id.vn",
+                "https://www.bunary.id.vn",
                 "http://localhost:*",
                 "https://*.trycloudflare.com"));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
