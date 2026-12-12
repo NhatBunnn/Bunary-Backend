@@ -44,6 +44,20 @@ public class GrammarDataSeeder implements ApplicationRunner {
             List<SeedCollection> seeds = objectMapper.readValue(is, new TypeReference<>() {});
 
             if (collectionRepository.count() > 0) {
+                java.util.Set<String> seedStts = seeds.stream()
+                        .map(SeedCollection::getStt)
+                        .collect(java.util.stream.Collectors.toSet());
+                int deleted = 0;
+                for (GrammarCollection existingCol : new ArrayList<>(collectionRepository.findAll())) {
+                    if (!seedStts.contains(existingCol.getStt())) {
+                        collectionRepository.delete(existingCol);
+                        deleted++;
+                    }
+                }
+                if (deleted > 0) {
+                    collectionRepository.flush();
+                }
+
                 int created = 0;
                 int updated = 0;
                 for (SeedCollection sc : seeds) {
@@ -57,45 +71,93 @@ public class GrammarDataSeeder implements ApplicationRunner {
                     GrammarCollection col = existingOpt.get();
                     boolean dirty = false;
 
+                    if (!java.util.Objects.equals(col.getStageCode(), sc.getStageCode())) {
+                        col.setStageCode(sc.getStageCode());
+                        dirty = true;
+                    }
+                    if (!java.util.Objects.equals(col.getEn(), sc.getEn())) {
+                        col.setEn(sc.getEn());
+                        dirty = true;
+                    }
+                    if (!java.util.Objects.equals(col.getVi(), sc.getVi())) {
+                        col.setVi(sc.getVi());
+                        dirty = true;
+                    }
+                    if (!java.util.Objects.equals(col.getScope(), sc.getScope())) {
+                        col.setScope(sc.getScope());
+                        dirty = true;
+                    }
+                    if (sc.getSortOrder() != null && !java.util.Objects.equals(col.getSortOrder(), sc.getSortOrder())) {
+                        col.setSortOrder(sc.getSortOrder());
+                        dirty = true;
+                    }
                     if (Boolean.TRUE.equals(sc.getIsPublished()) && !Boolean.TRUE.equals(col.getIsPublished())) {
                         col.setIsPublished(true);
                         dirty = true;
                     }
-                    if (col.getGroupsJson() == null && sc.getGroups() != null) {
+                    if (!java.util.Objects.equals(col.getGroupsJson(), sc.getGroups())) {
                         col.setGroupsJson(sc.getGroups());
                         dirty = true;
                     }
 
                     if (sc.getLessons() != null) {
-                        for (SeedLesson sl : sc.getLessons()) {
-                            var existingLessonOpt = col.getLessons().stream()
-                                    .filter(l -> sl.getSlug().equals(l.getSlug()))
-                                    .findFirst();
-                            if (existingLessonOpt.isEmpty()) {
-                                col.getLessons().add(toLessonEntity(col, sl));
-                                dirty = true;
-                                continue;
-                            }
+                        List<String> seedSlugs = sc.getLessons().stream()
+                                .map(SeedLesson::getSlug)
+                                .toList();
+                        List<String> dbSlugs = col.getLessons().stream()
+                                .map(GrammarLesson::getSlug)
+                                .toList();
 
-                            GrammarLesson lesson = existingLessonOpt.get();
-                            if ((lesson.getSections() == null || lesson.getSections().isEmpty())
-                                    && sl.getSections() != null && !sl.getSections().isEmpty()) {
-                                int secIdx = 1;
-                                for (SeedSection ss : sl.getSections()) {
-                                    lesson.getSections().add(toSectionEntity(lesson, ss, secIdx++));
+                        boolean slugsDiffer = !seedSlugs.equals(dbSlugs);
+                        boolean lessonContentChanged = !slugsDiffer && sc.getLessons().stream().anyMatch(sl ->
+                                col.getLessons().stream()
+                                        .filter(l -> sl.getSlug().equals(l.getSlug()))
+                                        .findFirst()
+                                        .map(l -> !java.util.Objects.equals(sl.getEn(), l.getEn())
+                                                || !java.util.Objects.equals(sl.getVi(), l.getVi())
+                                                || (sl.getSections() != null && l.getSections() != null
+                                                    && sl.getSections().size() > l.getSections().size()))
+                                        .orElse(true)
+                        );
+
+                        if (slugsDiffer || lessonContentChanged) {
+                            col.getLessons().clear();
+                            collectionRepository.flush();
+                            for (SeedLesson sl : sc.getLessons()) {
+                                col.getLessons().add(toLessonEntity(col, sl));
+                            }
+                            dirty = true;
+                        } else {
+                            for (SeedLesson sl : sc.getLessons()) {
+                                var existingLessonOpt = col.getLessons().stream()
+                                        .filter(l -> sl.getSlug().equals(l.getSlug()))
+                                        .findFirst();
+                                if (existingLessonOpt.isEmpty()) {
+                                    col.getLessons().add(toLessonEntity(col, sl));
+                                    dirty = true;
+                                    continue;
                                 }
-                                dirty = true;
-                            }
-                            if (sl.getCanonicalExercises() != null && !sl.getCanonicalExercises().isEmpty()
-                                    && (lesson.getCanonicalExercisesJson() == null
-                                            || lesson.getCanonicalExercisesJson().size() < sl.getCanonicalExercises().size())) {
-                                lesson.setCanonicalExercisesJson(sl.getCanonicalExercises());
-                                dirty = true;
-                            }
-                            if ((lesson.getEnabledModesJson() == null || lesson.getEnabledModesJson().isEmpty())
-                                    && sl.getEnabledModes() != null && !sl.getEnabledModes().isEmpty()) {
-                                lesson.setEnabledModesJson(sl.getEnabledModes());
-                                dirty = true;
+
+                                GrammarLesson lesson = existingLessonOpt.get();
+                                if ((lesson.getSections() == null || lesson.getSections().isEmpty())
+                                        && sl.getSections() != null && !sl.getSections().isEmpty()) {
+                                    int secIdx = 1;
+                                    for (SeedSection ss : sl.getSections()) {
+                                        lesson.getSections().add(toSectionEntity(lesson, ss, secIdx++));
+                                    }
+                                    dirty = true;
+                                }
+                                if (sl.getCanonicalExercises() != null && !sl.getCanonicalExercises().isEmpty()
+                                        && (lesson.getCanonicalExercisesJson() == null
+                                                || lesson.getCanonicalExercisesJson().size() < sl.getCanonicalExercises().size())) {
+                                    lesson.setCanonicalExercisesJson(sl.getCanonicalExercises());
+                                    dirty = true;
+                                }
+                                if ((lesson.getEnabledModesJson() == null || lesson.getEnabledModesJson().isEmpty())
+                                        && sl.getEnabledModes() != null && !sl.getEnabledModes().isEmpty()) {
+                                    lesson.setEnabledModesJson(sl.getEnabledModes());
+                                    dirty = true;
+                                }
                             }
                         }
                     }
@@ -105,8 +167,8 @@ public class GrammarDataSeeder implements ApplicationRunner {
                         updated++;
                     }
                 }
-                if (created > 0 || updated > 0) {
-                    log.info("Synced grammar seed into DB: {} created, {} updated", created, updated);
+                if (created > 0 || updated > 0 || deleted > 0) {
+                    log.info("Synced grammar seed into DB: {} created, {} updated, {} deleted", created, updated, deleted);
                 }
                 return;
             }

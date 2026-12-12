@@ -15,7 +15,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.bunary.vocab.common.dto.SuccessReponseDTO;
+import com.bunary.vocab.grammar.dto.GrammarAiExercisesRequest;
+import com.bunary.vocab.grammar.dto.GrammarAiExercisesResponse;
+import com.bunary.vocab.grammar.dto.GrammarAiTheoryRequest;
+import com.bunary.vocab.grammar.dto.GrammarAiTheoryResponse;
 import com.bunary.vocab.grammar.dto.GrammarCollectionDTO;
+import com.bunary.vocab.grammar.service.GrammarAiService;
 import com.bunary.vocab.grammar.service.GrammarService;
 
 import lombok.RequiredArgsConstructor;
@@ -26,6 +31,7 @@ import lombok.RequiredArgsConstructor;
 public class GrammarController {
 
     private final GrammarService grammarService;
+    private final GrammarAiService grammarAiService;
 
     // --- Public / User endpoints ---
 
@@ -104,6 +110,30 @@ public class GrammarController {
                 .statusCode(200)
                 .message("Đã xóa chủ đề ngữ pháp")
                 .data(null)
+                .build());
+    }
+
+    // --- Admin AI Generation endpoints ---
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/admin/grammar/ai/generate-theory")
+    public ResponseEntity<SuccessReponseDTO<GrammarAiTheoryResponse>> generateTheory(
+            @RequestBody GrammarAiTheoryRequest request) {
+        return ResponseEntity.ok(SuccessReponseDTO.<GrammarAiTheoryResponse>builder()
+                .statusCode(200)
+                .message("AI đã sinh lý thuyết ngữ pháp thành công")
+                .data(grammarAiService.generateTheory(request))
+                .build());
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/admin/grammar/ai/generate-exercises")
+    public ResponseEntity<SuccessReponseDTO<GrammarAiExercisesResponse>> generateExercises(
+            @RequestBody GrammarAiExercisesRequest request) {
+        return ResponseEntity.ok(SuccessReponseDTO.<GrammarAiExercisesResponse>builder()
+                .statusCode(200)
+                .message("AI đã sinh bài tập ngữ pháp thành công")
+                .data(grammarAiService.generateExercises(request))
                 .build());
     }
 }

@@ -60,6 +60,13 @@ public class LlmClientService {
      * Gọi AI sinh kết quả dạng JSON chuẩn (Gemini -> Fallback Groq).
      */
     public String generateJson(String systemPrompt, String userPrompt, double temperature, int maxTokens) {
+        return generateJson(systemPrompt, userPrompt, temperature, maxTokens, 12);
+    }
+
+    /**
+     * Gọi AI sinh kết quả dạng JSON chuẩn với timeout tùy chỉnh (Gemini -> Fallback Groq).
+     */
+    public String generateJson(String systemPrompt, String userPrompt, double temperature, int maxTokens, int timeoutSeconds) {
         String combinedPrompt = (systemPrompt != null && !systemPrompt.isBlank())
                 ? systemPrompt + "\n\n" + userPrompt
                 : userPrompt;
@@ -88,7 +95,7 @@ public class LlmClientService {
 
                         HttpRequest request = HttpRequest.newBuilder()
                                 .uri(URI.create(endpoint))
-                                .timeout(Duration.ofSeconds(12))
+                                .timeout(Duration.ofSeconds(Math.max(10, timeoutSeconds)))
                                 .header("Content-Type", "application/json")
                                 .POST(HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(payload)))
                                 .build();
@@ -139,7 +146,7 @@ public class LlmClientService {
 
                     HttpRequest request = HttpRequest.newBuilder()
                             .uri(URI.create("https://api.groq.com/openai/v1/chat/completions"))
-                            .timeout(Duration.ofSeconds(25))
+                            .timeout(Duration.ofSeconds(Math.max(25, timeoutSeconds)))
                             .header("Authorization", "Bearer " + groqApiKey.trim())
                             .header("Content-Type", "application/json")
                             .POST(HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(payload)))
