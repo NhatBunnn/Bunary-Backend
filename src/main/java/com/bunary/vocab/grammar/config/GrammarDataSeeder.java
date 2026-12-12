@@ -115,8 +115,16 @@ public class GrammarDataSeeder implements ApplicationRunner {
                                         .findFirst()
                                         .map(l -> !java.util.Objects.equals(sl.getEn(), l.getEn())
                                                 || !java.util.Objects.equals(sl.getVi(), l.getVi())
+                                                || !java.util.Objects.equals(sl.getIntro(), l.getIntro())
+                                                || !java.util.Objects.equals(sl.getFormula(), l.getFormula())
                                                 || (sl.getSections() != null && l.getSections() != null
-                                                    && sl.getSections().size() > l.getSections().size()))
+                                                    && sl.getSections().size() != l.getSections().size())
+                                                || (sl.getCanonicalExercises() != null && l.getCanonicalExercisesJson() != null
+                                                    && (sl.getCanonicalExercises().size() != l.getCanonicalExercisesJson().size()
+                                                        || (!sl.getCanonicalExercises().isEmpty() && !l.getCanonicalExercisesJson().isEmpty()
+                                                            && !java.util.Objects.equals(
+                                                                sl.getCanonicalExercises().get(0).get("sentence"),
+                                                                l.getCanonicalExercisesJson().get(0).get("sentence"))))))
                                         .orElse(true)
                         );
 

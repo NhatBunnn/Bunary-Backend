@@ -134,7 +134,7 @@ public class GrammarAiService {
         if (!extraPrompt.isEmpty()) userPrompt.append("- Yêu cầu bổ sung từ Admin: ").append(extraPrompt).append("\n");
 
         userPrompt.append("\nYêu cầu cấu trúc JSON đầu ra:\n")
-                .append("1. Áp dụng đúng cấu trúc mẫu gồm 4 đến 5 phần (sections) logic như: Phần 1 (Khái niệm/Định nghĩa), Phần 2 (Bản chất/Phân loại), Phần 3 (Công thức/Quy tắc), Phần 4 (Dấu hiệu nhận biết/Lưu ý), Phần 5 (Cách sử dụng/So sánh).\n")
+                .append("1. Tự quyết định số lượng phần (`sections`) hợp lý nhất tùy theo độ rộng và tính chất của chủ điểm ngữ pháp (KHÔNG cố định số phần; tùy bài mà chia 3, 4, 5, 6 hoặc nhiều phần hơn nếu cần để truyền tải trọn vẹn kiến thức). Sắp xếp các phần theo mạch sư phạm logic (ví dụ: Khái niệm, Bản chất/Phân loại, Công thức/Quy tắc biến đổi, Dấu hiệu nhận biết, Các cách dùng chi tiết, Trường hợp đặc biệt/Ngoại lệ, So sánh dễ nhầm lẫn & Lỗi sai thường gặp...). Mỗi section cần có `key` duy nhất, `badge` dạng \"Phần 1\", \"Phần 2\"... và `title` rõ ràng.\n")
                 .append("2. Chỉ sử dụng các block type hợp lệ sau trong mảng `blocks` của mỗi section:\n")
                 .append("   - `paragraph`: { \"type\": \"paragraph\", \"html\": \"...\" } (có thể dùng thẻ <strong>, <em>)\n")
                 .append("   - `heading`: { \"type\": \"heading\", \"level\": 2, \"text\": \"...\" }\n")
@@ -143,11 +143,11 @@ public class GrammarAiService {
                 .append("   - `note`: { \"type\": \"note\", \"html\": \"...\" }\n")
                 .append("   - `divider`: { \"type\": \"divider\" }\n")
                 .append("   - `list`: { \"type\": \"list\", \"ordered\": false, \"items\": [\"...\"] }\n")
-                .append("3. Mỗi phần phải có nội dung thực chất, ví dụ tiếng Anh tự nhiên kèm dịch tiếng Việt, bảng công thức/dấu hiệu rõ ràng, và note cảnh báo lỗi sai phổ biến.\n")
+                .append("3. YÊU CẦU ĐỘ CHI TIẾT CAO (KHÔNG viết sơ sài, KHÔNG tóm tắt qua loa): mỗi section phải thật đầy đặn và thực chất (thường gồm nhiều block kết hợp: giải thích cặn kẽ bằng `paragraph`, chia từng ý nhỏ/trường hợp bằng `heading`, tối thiểu 2–3 ví dụ `example` tự nhiên kèm giải thích cụ thể cho từng quy tắc/cách dùng, `table` đầy đủ cho công thức/chia từ/dấu hiệu/so sánh, `list` liệt kê quy tắc hoặc trường hợp ngoại lệ, và `note` cảnh báo lỗi sai phổ biến hoặc bẫy hay gặp trong bài thi).\n")
                 .append("4. Tham khảo cấu trúc JSON mẫu dưới đây (KHÔNG sao chép nội dung Thì hiện tại đơn nếu chủ điểm yêu cầu là chủ điểm khác, hãy áp dụng cấu trúc tương tự cho đúng chủ điểm được yêu cầu):\n")
                 .append(THEORY_SAMPLE_SCHEMA);
 
-        String rawJson = llmClientService.generateJson(systemPrompt, userPrompt.toString(), 0.5, 6500, 45);
+        String rawJson = llmClientService.generateJson(systemPrompt, userPrompt.toString(), 0.5, 12000, 60);
         return parseTheoryResponse(rawJson);
     }
 
