@@ -33,6 +33,36 @@ public class WordResource {
     @Column(columnDefinition = "TEXT", nullable = false)
     private String meaning;
 
+    @Column(name = "summary_vi", columnDefinition = "TEXT")
+    private String summaryVi;
+
+    @Column(name = "cefr_level", length = 10)
+    private String cefrLevel;
+
+    @Column(name = "ipa_uk", length = 150)
+    private String ipaUk;
+
+    @Column(name = "ipa_us", length = 150)
+    private String ipaUs;
+
+    @Column(name = "audio_uk", length = 500)
+    private String audioUk;
+
+    @Column(name = "audio_us", length = 500)
+    private String audioUs;
+
+    @Column(name = "alt_meanings_json", columnDefinition = "TEXT")
+    private String altMeaningsJson;
+
+    @Column(name = "forms_json", columnDefinition = "TEXT")
+    private String formsJson;
+
+    @Column(name = "collocations_json", columnDefinition = "TEXT")
+    private String collocationsJson;
+
+    @Column(name = "word_family_json", columnDefinition = "TEXT")
+    private String wordFamilyJson;
+
     @Builder.Default
     private LocalDateTime createdAt = LocalDateTime.now();
 
@@ -41,4 +71,10 @@ public class WordResource {
 
     @OneToMany(mappedBy = "wordResource", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<WordResourceExample> wordResourceExamples;
+
+    @OneToMany(mappedBy = "wordResource", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<WordResourceSense> wordResourceSenses;
+
+    @OneToMany(mappedBy = "wordResource", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<WordResourceMorpheme> wordResourceMorphemes;
 }

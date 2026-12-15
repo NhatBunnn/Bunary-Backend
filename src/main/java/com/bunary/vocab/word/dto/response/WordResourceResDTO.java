@@ -21,6 +21,19 @@ public class WordResourceResDTO {
     private String partOfSpeech;
     private String definition;
     private String meaning;
+    private String summaryVi;
+    private String cefrLevel;
+    private String ipaUk;
+    private String ipaUs;
+    private String audioUk;
+    private String audioUs;
+    private String altMeaningsJson;
+    private String formsJson;
+    private String collocationsJson;
+    private String wordFamilyJson;
     private List<WordResourceImgResDTO> images;
     private List<WordResourceExampleResDTO> examples;
+    private List<WordResourceSenseResDTO> senses;
+    private List<WordResourceMorphemeResDTO> morphemes;
+    private List<MorphemeDetailResDTO.MorphemeWordItemDTO> relatedFamily;
 }
