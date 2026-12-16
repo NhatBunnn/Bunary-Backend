@@ -22,13 +22,13 @@ import com.bunary.vocab.ai.service.IAiUsageService;
 import com.bunary.vocab.code.ErrorCode;
 import com.bunary.vocab.exception.ApiException;
 import com.bunary.vocab.user.model.User;
-import com.bunary.vocab.word.model.WordResource;
-import com.bunary.vocab.word.model.WordResourceImg;
+import com.bunary.vocab.resource.word.model.WordResource;
+import com.bunary.vocab.resource.word.model.WordImageResource;
 import com.bunary.vocab.payment.model.CrystalTransaction;
 import com.bunary.vocab.payment.model.enums.CrystalTransactionType;
 import com.bunary.vocab.payment.repository.CrystalTransactionRepository;
 import com.bunary.vocab.user.repository.UserRepository;
-import com.bunary.vocab.word.repository.WordResourceRepo;
+import com.bunary.vocab.resource.word.repository.WordResourceRepo;
 import com.bunary.vocab.security.SecurityUtil;
 import com.bunary.vocab.user.model.UserStats;
 import com.bunary.vocab.user.repository.UserStatsRepo;
@@ -253,13 +253,13 @@ public class AiUsageService implements IAiUsageService {
 
             String thumbnail = "";
             if (wr.getWordResourceImgs() != null && !wr.getWordResourceImgs().isEmpty()) {
-                Optional<WordResourceImg> primaryImg = wr.getWordResourceImgs().stream()
+                Optional<WordImageResource> primaryImg = wr.getWordResourceImgs().stream()
                         .filter(img -> img != null && Boolean.TRUE.equals(img.getIsPrimary()) && img.getUrl() != null)
                         .findFirst();
 
-                String rawUrl = primaryImg.map(WordResourceImg::getUrl)
+                String rawUrl = primaryImg.map(WordImageResource::getUrl)
                         .orElseGet(() -> {
-                            for (WordResourceImg img : wr.getWordResourceImgs()) {
+                            for (WordImageResource img : wr.getWordResourceImgs()) {
                                 if (img != null && img.getUrl() != null)
                                     return img.getUrl();
                             }

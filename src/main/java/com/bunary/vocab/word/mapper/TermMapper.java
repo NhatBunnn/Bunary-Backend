@@ -4,9 +4,9 @@ package com.bunary.vocab.word.mapper;
 import com.bunary.vocab.common.mapper.IMapper;
 import org.springframework.stereotype.Service;
 
-import com.bunary.vocab.word.dto.response.WordResourceResDTO;
+import com.bunary.vocab.resource.word.dto.response.WordResourceResDTO;
 import com.bunary.vocab.word.dto.request.TermReqDTO;
-import com.bunary.vocab.word.model.WordResource;
+import com.bunary.vocab.resource.word.model.WordResource;
 
 import lombok.AllArgsConstructor;
 

@@ -1,8 +1,8 @@
 -- Cập nhật cấu trúc kho từ điển Word Resources chuẩn 3NF cho Bunary
 
 -- 1. Bảng chính word_resources
-DROP TABLE IF EXISTS word_resource_examples;
-DROP TABLE IF EXISTS word_resource_imgs;
+DROP TABLE IF EXISTS word_example_resources;
+DROP TABLE IF EXISTS word_image_resources;
 DROP TABLE IF EXISTS word_resources;
 
 CREATE TABLE word_resources (
@@ -20,8 +20,8 @@ CREATE TABLE word_resources (
 );
 CREATE INDEX idx_word_resources_word ON word_resources(word);
 
--- 2. Bảng ví dụ ngữ cảnh word_resource_examples (1 - N)
-CREATE TABLE word_resource_examples (
+-- 2. Bảng ví dụ ngữ cảnh word_example_resources (1 - N)
+CREATE TABLE word_example_resources (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     word_resource_id BIGINT NOT NULL,
     sentence TEXT NOT NULL,                     -- Câu ví dụ tiếng Anh
@@ -29,10 +29,10 @@ CREATE TABLE word_resource_examples (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_wre_word_resource FOREIGN KEY (word_resource_id) REFERENCES word_resources(id) ON DELETE CASCADE
 );
-CREATE INDEX idx_wre_resource_id ON word_resource_examples(word_resource_id);
+CREATE INDEX idx_wre_resource_id ON word_example_resources(word_resource_id);
 
--- 3. Bảng kho ảnh minh họa word_resource_imgs (1 - N)
-CREATE TABLE word_resource_imgs (
+-- 3. Bảng kho ảnh minh họa word_image_resources (1 - N)
+CREATE TABLE word_image_resources (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     word_resource_id BIGINT NOT NULL,
     url VARCHAR(500) NOT NULL,                  -- Đường dẫn ảnh (URL hoặc relative path)
@@ -41,7 +41,7 @@ CREATE TABLE word_resource_imgs (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_wri_word_resource FOREIGN KEY (word_resource_id) REFERENCES word_resources(id) ON DELETE CASCADE
 );
-CREATE INDEX idx_wri_resource_id ON word_resource_imgs(word_resource_id);
+CREATE INDEX idx_wri_resource_id ON word_image_resources(word_resource_id);
 
 -- 4. Bổ sung trường example & example_meaning cho bảng words (nếu chưa có)
 -- ALTER TABLE words ADD COLUMN IF NOT EXISTS example TEXT;
