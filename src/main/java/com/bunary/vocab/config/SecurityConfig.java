@@ -74,7 +74,8 @@ public class SecurityConfig {
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.GET, "/api/v1/yt-lessons", "/api/v1/yt-lessons/**",
-                                "/api/v1/grammar", "/api/v1/grammar/**")
+                                "/api/v1/grammar", "/api/v1/grammar/**",
+                                "/api/v1/changelogs", "/api/v1/changelogs/**")
                         .permitAll()
                         .requestMatchers(
                                 "/api/v1/auth/register",
