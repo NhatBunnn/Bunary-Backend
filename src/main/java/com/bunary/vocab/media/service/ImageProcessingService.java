@@ -30,18 +30,19 @@ public class ImageProcessingService {
 
     private static final int MAX_INPUT_WIDTH = 4096;
     private static final int MAX_INPUT_HEIGHT = 4096;
-    private static final float WEBP_QUALITY = 0.70f;
+    private static final float DEFAULT_WEBP_QUALITY = 0.70f;
+    private static final float BUN_SNAP_WEBP_QUALITY = 0.80f;
 
-    private record ResizePreset(long maxInputBytes, int maxWidth, int maxHeight) {
+    private record ResizePreset(long maxInputBytes, int maxWidth, int maxHeight, float webpQuality) {
     }
 
     private static final Map<MediaUsageType, ResizePreset> PRESETS = Map.of(
-            MediaUsageType.AVATAR, new ResizePreset(5L * 1024 * 1024, 512, 512),
-            MediaUsageType.BANNER, new ResizePreset(5L * 1024 * 1024, 512, 512),
-            MediaUsageType.THUMBNAIL, new ResizePreset(5L * 1024 * 1024, 640, 360),
-            MediaUsageType.POST_IMAGE, new ResizePreset(10L * 1024 * 1024, 1920, 1920),
-            MediaUsageType.ATTACHMENT, new ResizePreset(10L * 1024 * 1024, 1920, 1920),
-            MediaUsageType.BUN_SNAP, new ResizePreset(10L * 1024 * 1024, 720, 720));
+            MediaUsageType.AVATAR, new ResizePreset(5L * 1024 * 1024, 512, 512, DEFAULT_WEBP_QUALITY),
+            MediaUsageType.BANNER, new ResizePreset(5L * 1024 * 1024, 512, 512, DEFAULT_WEBP_QUALITY),
+            MediaUsageType.THUMBNAIL, new ResizePreset(5L * 1024 * 1024, 640, 360, DEFAULT_WEBP_QUALITY),
+            MediaUsageType.POST_IMAGE, new ResizePreset(10L * 1024 * 1024, 1920, 1920, DEFAULT_WEBP_QUALITY),
+            MediaUsageType.ATTACHMENT, new ResizePreset(10L * 1024 * 1024, 1920, 1920, DEFAULT_WEBP_QUALITY),
+            MediaUsageType.BUN_SNAP, new ResizePreset(10L * 1024 * 1024, 720, 720, BUN_SNAP_WEBP_QUALITY));
 
     /**
      * Validates an uploaded image, strips EXIF/GPS metadata, resizes according to
@@ -72,7 +73,7 @@ public class ImageProcessingService {
         BufferedImage decoded = decodeAndCheckDimensions(rawBytes);
         BufferedImage source = usageType == MediaUsageType.BUN_SNAP ? centerCropSquare(decoded) : decoded;
         BufferedImage resizedAndClean = resizeAndStripMetadata(source, preset.maxWidth(), preset.maxHeight());
-        byte[] webpBytes = encodeToWebP(resizedAndClean);
+        byte[] webpBytes = encodeToWebP(resizedAndClean, preset.webpQuality());
 
         return new ProcessedImage(
                 webpBytes,
@@ -176,7 +177,7 @@ public class ImageProcessingService {
         return output;
     }
 
-    private byte[] encodeToWebP(BufferedImage image) {
+    private byte[] encodeToWebP(BufferedImage image, float quality) {
         Iterator<ImageWriter> writers = ImageIO.getImageWritersByMIMEType("image/webp");
         if (!writers.hasNext()) {
             throw new ApiException(ErrorCode.IMAGE_PROCESSING_FAILED);
@@ -193,7 +194,7 @@ public class ImageProcessingService {
                 if (compressionTypes != null && compressionTypes.length > 0) {
                     writeParam.setCompressionType(compressionTypes[0]);
                 }
-                writeParam.setCompressionQuality(WEBP_QUALITY);
+                writeParam.setCompressionQuality(quality);
             }
             writer.write(null, new IIOImage(image, null, null), writeParam);
             ios.flush();
