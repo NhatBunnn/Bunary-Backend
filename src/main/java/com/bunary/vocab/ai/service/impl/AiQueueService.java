@@ -7,6 +7,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Semaphore;
 import java.util.function.BiFunction;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -52,9 +53,9 @@ public class AiQueueService implements IAiQueueService {
     private static final String USER_ACTIVE_KEY_PREFIX = "ai:user:";
     private static final String USER_ACTIVE_KEY_SUFFIX = ":active";
     private static final Duration TICKET_TTL = Duration.ofMinutes(10);
-    private static final Duration BLPOP_TIMEOUT = Duration.ofSeconds(3);
 
     private final Map<AiTicketType, BiFunction<UUID, String, Object>> handlers = new ConcurrentHashMap<>();
+    private final Semaphore pendingJobs = new Semaphore(0);
     private ExecutorService workerPool;
     private volatile boolean running = false;
 
@@ -62,12 +63,13 @@ public class AiQueueService implements IAiQueueService {
     public void startWorkers() {
         int count = Math.max(1, workerCount);
         running = true;
+        recoverPendingPermits();
         workerPool = Executors.newFixedThreadPool(count);
         for (int i = 1; i <= count; i++) {
             final int workerId = i;
             workerPool.submit(() -> runWorkerLoop(workerId));
         }
-        log.info("Started {} AI queue worker(s).", count);
+        log.info("Started {} AI queue worker(s) (on-demand wakeup).", count);
     }
 
     @PreDestroy
@@ -115,6 +117,7 @@ public class AiQueueService implements IAiQueueService {
         redisTemplate.opsForSet().add(userActiveKey, ticketId);
         redisTemplate.expire(userActiveKey, TICKET_TTL);
         Long position = redisTemplate.opsForList().rightPush(QUEUE_KEY, ticketId);
+        pendingJobs.release();
 
         return AiQueueTicketResponse.builder()
                 .ticketId(ticketId)
@@ -161,11 +164,35 @@ public class AiQueueService implements IAiQueueService {
                 .build();
     }
 
+    private void recoverPendingPermits() {
+        try {
+            Long pendingCount = redisTemplate.opsForList().size(QUEUE_KEY);
+            if (pendingCount != null && pendingCount > 0) {
+                int permits = (int) Math.min(pendingCount, Integer.MAX_VALUE);
+                pendingJobs.release(permits);
+                log.info("Recovered {} pending AI queue ticket(s) from Redis.", permits);
+            }
+        } catch (Exception e) {
+            log.warn("Failed to check pending AI queue tickets on startup: {}", e.getMessage());
+        }
+    }
+
     private void runWorkerLoop(int workerId) {
         log.info("AI Queue Worker-{} started.", workerId);
         while (running && !Thread.currentThread().isInterrupted()) {
             try {
-                String ticketId = redisTemplate.opsForList().leftPop(QUEUE_KEY, BLPOP_TIMEOUT);
+                pendingJobs.acquire();
+            } catch (InterruptedException ie) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+
+            if (!running || Thread.currentThread().isInterrupted()) {
+                break;
+            }
+
+            try {
+                String ticketId = redisTemplate.opsForList().leftPop(QUEUE_KEY);
                 if (ticketId == null) {
                     continue;
                 }
@@ -174,7 +201,8 @@ public class AiQueueService implements IAiQueueService {
                 if (!running || Thread.currentThread().isInterrupted()) {
                     break;
                 }
-                log.warn("AI Queue Worker-{} Redis poll error: {}", workerId, e.getMessage());
+                pendingJobs.release();
+                log.warn("AI Queue Worker-{} Redis pop error: {}", workerId, e.getMessage());
                 try {
                     Thread.sleep(1000);
                 } catch (InterruptedException ie) {
