@@ -13,6 +13,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class GrammarCollectionDTO {
+    private Long dbId;
     private String stt;
     private String stageId;
     private String en;

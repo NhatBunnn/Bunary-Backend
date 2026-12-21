@@ -1,12 +1,16 @@
 package com.bunary.vocab.collection.service;
 
+import java.util.List;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.web.bind.annotation.PathVariable;
 
-import com.bunary.vocab.collection.dto.response.CollectionResDTO;
+import com.bunary.vocab.collection.dto.request.CollectionItemReqDTO;
 import com.bunary.vocab.collection.dto.request.CollectionReqDTO;
+import com.bunary.vocab.collection.dto.response.CollectionItemResDTO;
+import com.bunary.vocab.collection.dto.response.CollectionResDTO;
 import com.bunary.vocab.collection.model.Collection;
+import com.bunary.vocab.collection.model.enums.CollectionItemType;
 
 public interface ICollectionService {
     Collection save(Collection collection);
@@ -21,8 +25,17 @@ public interface ICollectionService {
 
     CollectionResDTO findById(Long collectionId);
 
-    void removeCollectionAndWordSet(@PathVariable Long collectionId,
-            @PathVariable Long wordSetId);
+    void removeCollectionAndWordSet(Long collectionId, Long wordSetId);
 
-    void removeCollection(@PathVariable Long collectionId);
+    void removeCollection(Long collectionId);
+
+    CollectionItemResDTO addItem(Long collectionId, CollectionItemReqDTO request);
+
+    void removeItemById(Long collectionId, Long collectionItemId);
+
+    void removeItem(Long collectionId, CollectionItemType itemType, Long itemId);
+
+    Page<CollectionItemResDTO> getItems(Long collectionId, List<CollectionItemType> types, Pageable pageable);
+
+    List<Long> getMyMembershipCollectionIds(CollectionItemType itemType, Long itemId);
 }

@@ -1,29 +1,33 @@
 package com.bunary.vocab.collection.controller;
 
+import java.util.List;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
-import com.bunary.vocab.common.dto.SuccessReponseDTO;
-import com.bunary.vocab.collection.dto.response.CollectionResDTO;
-import com.bunary.vocab.common.dto.response.PageResponseDTO;
-import com.bunary.vocab.wordset.dto.response.WordSetReponseDTO;
-import com.bunary.vocab.collection.dto.request.CollectionReqDTO;
-import com.bunary.vocab.collection.service.ICollectionService;
-import com.bunary.vocab.wordset.service.IWordSetService;
-import com.bunary.vocab.util.PageableUtil;
-
-import jakarta.validation.Valid;
-import lombok.AllArgsConstructor;
-
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.bunary.vocab.collection.dto.request.CollectionItemReqDTO;
+import com.bunary.vocab.collection.dto.request.CollectionReqDTO;
+import com.bunary.vocab.collection.dto.response.CollectionItemResDTO;
+import com.bunary.vocab.collection.dto.response.CollectionResDTO;
+import com.bunary.vocab.collection.model.enums.CollectionItemType;
+import com.bunary.vocab.collection.service.ICollectionService;
+import com.bunary.vocab.common.dto.SuccessReponseDTO;
+import com.bunary.vocab.common.dto.response.PageResponseDTO;
+import com.bunary.vocab.util.PageableUtil;
+import com.bunary.vocab.wordset.dto.response.WordSetReponseDTO;
+import com.bunary.vocab.wordset.service.IWordSetService;
+
+import jakarta.validation.Valid;
+import lombok.AllArgsConstructor;
 
 @AllArgsConstructor
 @RestController
@@ -155,6 +159,87 @@ public class CollectionController {
                                 .body(SuccessReponseDTO.builder()
                                                 .statusCode(201)
                                                 .message("Colections deleted successfully")
+                                                .build());
+        }
+
+        // ---- Generic Collection Items (Multi-type) ----
+
+        @PostMapping("/collections/{collectionId}/items")
+        public ResponseEntity<?> addItemToCollection(
+                        @PathVariable Long collectionId,
+                        @Valid @RequestBody CollectionItemReqDTO request) {
+
+                CollectionItemResDTO result = this.collectionService.addItem(collectionId, request);
+
+                return ResponseEntity.ok()
+                                .body(SuccessReponseDTO.builder()
+                                                .statusCode(200)
+                                                .message("Item added to collection successfully")
+                                                .data(result)
+                                                .build());
+        }
+
+        @GetMapping("/collections/{collectionId}/items")
+        public ResponseEntity<?> getItemsByCollectionId(
+                        @PathVariable Long collectionId,
+                        @RequestParam(required = false) List<CollectionItemType> type,
+                        @RequestParam(defaultValue = "0") int page,
+                        @RequestParam(defaultValue = "50") int size,
+                        @RequestParam(defaultValue = "sortOrder,asc") String[] sort) {
+
+                Pageable pageable = PageableUtil.createPageable(page, size, sort);
+                Page<CollectionItemResDTO> result = this.collectionService.getItems(collectionId, type, pageable);
+
+                return ResponseEntity.ok()
+                                .body(SuccessReponseDTO.builder()
+                                                .statusCode(200)
+                                                .message("Collection items retrieved successfully")
+                                                .data(result.getContent())
+                                                .pagination(new PageResponseDTO(result))
+                                                .build());
+        }
+
+        @DeleteMapping("/collections/{collectionId}/items/{collectionItemId}")
+        public ResponseEntity<?> removeItemById(
+                        @PathVariable Long collectionId,
+                        @PathVariable Long collectionItemId) {
+
+                this.collectionService.removeItemById(collectionId, collectionItemId);
+
+                return ResponseEntity.ok()
+                                .body(SuccessReponseDTO.builder()
+                                                .statusCode(200)
+                                                .message("Item removed from collection successfully")
+                                                .build());
+        }
+
+        @DeleteMapping("/collections/{collectionId}/items")
+        public ResponseEntity<?> removeItemByTypeAndId(
+                        @PathVariable Long collectionId,
+                        @RequestParam CollectionItemType itemType,
+                        @RequestParam Long itemId) {
+
+                this.collectionService.removeItem(collectionId, itemType, itemId);
+
+                return ResponseEntity.ok()
+                                .body(SuccessReponseDTO.builder()
+                                                .statusCode(200)
+                                                .message("Item removed from collection successfully")
+                                                .build());
+        }
+
+        @GetMapping("/collections/me/membership")
+        public ResponseEntity<?> getMyMembership(
+                        @RequestParam CollectionItemType itemType,
+                        @RequestParam Long itemId) {
+
+                List<Long> collectionIds = this.collectionService.getMyMembershipCollectionIds(itemType, itemId);
+
+                return ResponseEntity.ok()
+                                .body(SuccessReponseDTO.builder()
+                                                .statusCode(200)
+                                                .message("Fetched collection membership successfully")
+                                                .data(collectionIds)
                                                 .build());
         }
 }

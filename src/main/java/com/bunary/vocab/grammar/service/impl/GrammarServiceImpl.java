@@ -156,6 +156,7 @@ public class GrammarServiceImpl implements GrammarService {
     private GrammarCollectionDTO toDTO(GrammarCollection col, boolean includeDeepSections) {
         List<GrammarLessonDTO> lessonDTOs = col.getLessons().stream()
                 .map(l -> GrammarLessonDTO.builder()
+                        .dbId(l.getId())
                         .id(l.getSlug())
                         .order(l.getOrderLabel())
                         .group(l.getGroupKey())
@@ -185,6 +186,7 @@ public class GrammarServiceImpl implements GrammarService {
                 .toList();
 
         return GrammarCollectionDTO.builder()
+                .dbId(col.getId())
                 .stt(col.getStt())
                 .stageId(col.getStageCode())
                 .en(col.getEn())

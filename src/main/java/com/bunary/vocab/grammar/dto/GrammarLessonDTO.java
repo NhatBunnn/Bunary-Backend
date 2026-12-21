@@ -13,6 +13,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class GrammarLessonDTO {
+    private Long dbId;
     private String id;
     private String order;
     private String group;

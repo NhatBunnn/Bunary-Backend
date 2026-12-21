@@ -29,6 +29,10 @@ public interface WordSetRepository extends JpaRepository<WordSet, Long>, JpaSpec
         @Query("SELECT w FROM WordSet w")
         Page<WordSet> findAllWithAuthor(Pageable pageable);
 
+        @EntityGraph(attributePaths = { "user" })
+        @Query("SELECT w FROM WordSet w WHERE w.id IN :ids")
+        List<WordSet> findAllWithUserByIdIn(@Param("ids") List<Long> ids);
+
         Page<WordSet> findAllByUserId(UUID userId, Pageable pageable);
 
         @EntityGraph(attributePaths = { "user", "collections", "wordSetStat" })
