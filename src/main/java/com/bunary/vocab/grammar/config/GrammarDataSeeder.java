@@ -119,12 +119,10 @@ public class GrammarDataSeeder implements ApplicationRunner {
                                                 || !java.util.Objects.equals(sl.getFormula(), l.getFormula())
                                                 || (sl.getSections() != null && l.getSections() != null
                                                     && sl.getSections().size() != l.getSections().size())
-                                                || (sl.getCanonicalExercises() != null && l.getCanonicalExercisesJson() != null
-                                                    && (sl.getCanonicalExercises().size() != l.getCanonicalExercisesJson().size()
-                                                        || (!sl.getCanonicalExercises().isEmpty() && !l.getCanonicalExercisesJson().isEmpty()
-                                                            && !java.util.Objects.equals(
-                                                                sl.getCanonicalExercises().get(0).get("sentence"),
-                                                                l.getCanonicalExercisesJson().get(0).get("sentence"))))))
+                                                || (sl.getCanonicalExercises() != null
+                                                    && !java.util.Objects.equals(
+                                                        sl.getCanonicalExercises(),
+                                                        l.getCanonicalExercisesJson())))
                                         .orElse(true)
                         );
 
