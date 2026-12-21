@@ -7,7 +7,6 @@ import com.bunary.vocab.word.model.Word;
 import java.time.Instant;
 import java.util.List;
 
-import com.bunary.vocab.learning.model.UserWordSetRecent;
 import com.bunary.vocab.wordset.model.enums.ModerationStatusEnum;
 import com.bunary.vocab.wordset.model.enums.VisibilityEnum;
 import com.bunary.vocab.wordset.model.enums.WordSetLevelEnum;
@@ -100,9 +99,6 @@ public class WordSet {
 
     @OneToMany(mappedBy = "wordSet", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private List<UserWordSetProgress> userWordSetProgresses;
-
-    @OneToMany(mappedBy = "wordSet", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
-    private List<UserWordSetRecent> userWordSetRecents;
 
     @PrePersist
     protected void onCreate() {

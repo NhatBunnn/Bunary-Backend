@@ -21,11 +21,9 @@ import com.bunary.vocab.typing.dto.TypingTopicDTO;
 import com.bunary.vocab.typing.model.TypingLesson;
 import com.bunary.vocab.typing.model.TypingSentence;
 import com.bunary.vocab.typing.model.TypingTopic;
-import com.bunary.vocab.typing.model.UserTypingAttempt;
 import com.bunary.vocab.typing.model.UserTypingLessonProgress;
 import com.bunary.vocab.typing.repository.TypingLessonRepository;
 import com.bunary.vocab.typing.repository.TypingTopicRepository;
-import com.bunary.vocab.typing.repository.UserTypingAttemptRepository;
 import com.bunary.vocab.typing.repository.UserTypingLessonProgressRepository;
 import com.bunary.vocab.typing.service.TypingService;
 
@@ -38,7 +36,6 @@ public class TypingServiceImpl implements TypingService {
     private final TypingTopicRepository topicRepository;
     private final TypingLessonRepository lessonRepository;
     private final UserTypingLessonProgressRepository progressRepository;
-    private final UserTypingAttemptRepository attemptRepository;
 
     @Override
     @Transactional(readOnly = true)
@@ -78,18 +75,6 @@ public class TypingServiceImpl implements TypingService {
         boolean passed = "TEST".equals(mode)
                 && completedSentences >= totalSentences
                 && accuracy >= passAccuracy;
-
-        UserTypingAttempt attempt = UserTypingAttempt.builder()
-                .userId(userId)
-                .lessonId(lesson.getId())
-                .mode(mode)
-                .accuracy(accuracy)
-                .durationSec(durationSec)
-                .completedSentences(completedSentences)
-                .totalSentences(totalSentences)
-                .passed(passed)
-                .build();
-        attemptRepository.save(attempt);
 
         UserTypingLessonProgress progress = progressRepository
                 .findByUserIdAndLessonId(userId, lesson.getId())

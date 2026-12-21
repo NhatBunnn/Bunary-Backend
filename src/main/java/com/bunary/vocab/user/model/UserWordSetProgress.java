@@ -39,6 +39,12 @@ public class UserWordSetProgress extends BaseSoftDeleteEntity {
 
     private int learnCount = 0;
 
+    private boolean isCompleted = false;
+
+    private int bestAccuracy = 0;
+
+    private Instant completedAt;
+
     private Instant lastStudiedAt;
 
     // Relationship

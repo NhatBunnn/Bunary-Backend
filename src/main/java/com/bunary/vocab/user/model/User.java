@@ -14,7 +14,6 @@ import java.util.UUID;
 
 import org.hibernate.annotations.UuidGenerator;
 
-import com.bunary.vocab.learning.model.UserWordSetRecent;
 import com.bunary.vocab.auth.model.enums.AuthProviderEnum;
 import com.bunary.vocab.user.model.enums.GenderEnum;
 import com.bunary.vocab.post.model.Post;
@@ -156,9 +155,6 @@ public class User {
 
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private List<UserWordSetProgress> userWordSetProgresses;
-
-    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<UserWordSetRecent> userWordSetRecents;
 
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private List<UserStatDaily> userStatDaily;

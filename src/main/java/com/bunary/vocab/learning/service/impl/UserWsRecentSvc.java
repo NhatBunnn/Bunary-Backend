@@ -14,18 +14,18 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import com.bunary.vocab.code.ErrorCode;
-import com.bunary.vocab.wordset.dto.response.WordSetReponseDTO;
 import com.bunary.vocab.exception.ApiException;
 import com.bunary.vocab.learning.dto.response.UserWsRecentResDTO;
-import com.bunary.vocab.learning.mapper.UserWsRecentMapper;
-import com.bunary.vocab.learning.model.UserWordSetRecent;
-import com.bunary.vocab.learning.repository.UserWsRecentRepo;
 import com.bunary.vocab.learning.service.IUserWsRecentSvc;
-import com.bunary.vocab.wordset.mapper.WordSetMapper;
+import com.bunary.vocab.security.SecurityUtil;
 import com.bunary.vocab.user.model.User;
+import com.bunary.vocab.user.model.UserWordSetProgress;
+import com.bunary.vocab.user.model.enums.StudyModeEnum;
+import com.bunary.vocab.user.repository.UserWsProgressRepo;
+import com.bunary.vocab.wordset.dto.response.WordSetReponseDTO;
+import com.bunary.vocab.wordset.mapper.WordSetMapper;
 import com.bunary.vocab.wordset.model.WordSet;
 import com.bunary.vocab.wordset.repository.WordSetRepository;
-import com.bunary.vocab.security.SecurityUtil;
 
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.JoinType;
@@ -37,10 +37,9 @@ import lombok.AllArgsConstructor;
 public class UserWsRecentSvc implements IUserWsRecentSvc {
     // Repository
     private final WordSetRepository wordSetRepository;
-    private final UserWsRecentRepo userWsRecentRepo;
+    private final UserWsProgressRepo userWsProgressRepo;
 
     // Mapper
-    private final UserWsRecentMapper userWsRecentMapper;
     private final WordSetMapper wordSetMapper;
 
     // Security
@@ -54,24 +53,22 @@ public class UserWsRecentSvc implements IUserWsRecentSvc {
         }
 
         UUID currentUserId = UUID.fromString(securityUtil.getCurrentUser().get());
+        Instant now = Instant.now();
 
-        UserWordSetRecent userWordSetRecent = this.userWsRecentRepo.findByWordSetIdAndUserId(wordsetId,
-                currentUserId).orElse(null);
+        UserWordSetProgress progress = this.userWsProgressRepo
+                .findTopByUserIdAndWordSetIdOrderByLastStudiedAtDesc(currentUserId, wordsetId)
+                .orElseGet(() -> {
+                    UserWordSetProgress created = new UserWordSetProgress();
+                    created.setUser(User.builder().id(currentUserId).build());
+                    created.setWordSet(WordSet.builder().id(wordsetId).build());
+                    created.setStudyMode(StudyModeEnum.FLASHCARD);
+                    return created;
+                });
 
-        if (userWordSetRecent == null) {
-            userWordSetRecent = new UserWordSetRecent();
-            userWordSetRecent.setLastLearnedAt(Instant.now());
+        progress.setLearnCount(progress.getLearnCount() + 1);
+        progress.setLastStudiedAt(now);
 
-            User user = User.builder().id(currentUserId).build();
-            userWordSetRecent.setUser(user);
-
-            WordSet wordSet = WordSet.builder().id(wordsetId).build();
-            userWordSetRecent.setWordSet(wordSet);
-        } else {
-            userWordSetRecent.setLastLearnedAt(Instant.now());
-        }
-
-        this.userWsRecentRepo.save(userWordSetRecent);
+        this.userWsProgressRepo.save(progress);
     }
 
     @Transactional
@@ -79,12 +76,12 @@ public class UserWsRecentSvc implements IUserWsRecentSvc {
     public Page<UserWsRecentResDTO> findAllByCurrentUser(Map<String, String> params, Pageable pageable) {
         UUID currUserId = securityUtil.getCurrentUserId();
 
-        Specification<UserWordSetRecent> spec = (root, query, cb) -> cb.equal(root.get("user").get("id"), currUserId);
+        Specification<UserWordSetProgress> spec = (root, query, cb) -> cb.equal(root.get("user").get("id"), currUserId);
 
         String keyword = params.get("keyword");
         if (keyword != null && !keyword.isBlank()) {
             spec = spec.and((root, query, cb) -> {
-                Join<UserWordSetRecent, WordSet> wordSetJoin = root.join("wordSet", JoinType.LEFT);
+                Join<UserWordSetProgress, WordSet> wordSetJoin = root.join("wordSet", JoinType.LEFT);
                 return cb.like(cb.lower(wordSetJoin.get("title")), "%" + keyword.toLowerCase().trim() + "%");
             });
         }
@@ -96,7 +93,7 @@ public class UserWsRecentSvc implements IUserWsRecentSvc {
             return cb.conjunction();
         });
 
-        Sort sort = Sort.by(Sort.Direction.DESC, "lastLearnedAt");
+        Sort sort = Sort.by(Sort.Direction.DESC, "lastStudiedAt");
         String sortParam = params.get("sort");
         if (sortParam != null && !sortParam.isBlank()) {
             String[] parts = sortParam.split(",");
@@ -105,19 +102,20 @@ public class UserWsRecentSvc implements IUserWsRecentSvc {
                     ? Sort.Direction.ASC
                     : Sort.Direction.DESC;
 
-            if ("lastlearnedat".equalsIgnoreCase(field)) {
-                sort = Sort.by(dir, "lastLearnedAt");
+            if ("lastlearnedat".equalsIgnoreCase(field) || "laststudiedat".equalsIgnoreCase(field)) {
+                sort = Sort.by(dir, "lastStudiedAt");
             }
         }
 
         Pageable pageRequest = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), sort);
-        Page<UserWordSetRecent> pageResult = this.userWsRecentRepo.findAll(spec, pageRequest);
+        Page<UserWordSetProgress> pageResult = this.userWsProgressRepo.findAll(spec, pageRequest);
 
-        List<UserWsRecentResDTO> dtos = pageResult.getContent().stream().map((uwsr) -> {
-            UserWsRecentResDTO dto = this.userWsRecentMapper.toResponseDto(uwsr);
-            WordSetReponseDTO wSetReponseDTO = this.wordSetMapper.convertToWordSetReponseDTO(uwsr.getWordSet());
-            dto.setWordSet(wSetReponseDTO);
-            return dto;
+        List<UserWsRecentResDTO> dtos = pageResult.getContent().stream().map(progress -> {
+            WordSetReponseDTO wSetReponseDTO = this.wordSetMapper.convertToWordSetReponseDTO(progress.getWordSet());
+            return UserWsRecentResDTO.builder()
+                    .lastLearnedAt(progress.getLastStudiedAt())
+                    .wordSet(wSetReponseDTO)
+                    .build();
         }).toList();
 
         return new PageImpl<>(dtos, pageable, pageResult.getTotalElements());
