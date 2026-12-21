@@ -1,6 +1,7 @@
 package com.bunary.vocab.typing.dto;
 
 import java.util.List;
+import java.util.UUID;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -20,6 +21,14 @@ public class TypingLessonDTO {
     private Integer order;
     private Integer passAccuracy;
     private Boolean isPublished;
+    private Long targetTopicId;
+    private String topicSlug;
+    private UUID ownerId;
+    private String authorName;
+    private String visibility; // SYSTEM | PUBLIC | PRIVATE
+    private Boolean isOwner;
+    private Double ratingAvg;
+    private Integer ratingCount;
     private Boolean done;
     private Integer bestTestAccuracy;
     private List<TypingSentenceDTO> sentences;

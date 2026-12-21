@@ -55,6 +55,10 @@ public class WordSet {
     @Enumerated(EnumType.STRING)
     private VisibilityEnum visibility = VisibilityEnum.PRIVATE;
 
+    @Builder.Default
+    @Column(nullable = false)
+    private Boolean isSystem = false;
+
     @Enumerated(EnumType.STRING)
     @Builder.Default
     private ModerationStatusEnum moderationStatus = ModerationStatusEnum.APPROVED;
@@ -81,6 +85,10 @@ public class WordSet {
     @JoinColumn(name = "user_id")
     private User user;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "topic_id", nullable = true)
+    private WordSetTopic topic;
+
     @OneToMany(mappedBy = "wordSet", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private List<Word> Words;
 
@@ -89,9 +97,6 @@ public class WordSet {
 
     @ManyToMany(mappedBy = "wordSets", fetch = FetchType.LAZY)
     private List<Collection> collections;
-
-    @OneToMany(mappedBy = "wordSet", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
-    private List<WordSetRating> wordSetRatings;
 
     @OneToOne(mappedBy = "wordSet", fetch = FetchType.LAZY)
     @JsonIgnore

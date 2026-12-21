@@ -492,6 +492,21 @@ public class WordSetService implements IWordSetService {
             }
         }
 
+        // filter isSystem (system pre-built vs user-created)
+        String isSystemStr = params.get("isSystem");
+        if (isSystemStr != null && !isSystemStr.isBlank()) {
+            if ("true".equalsIgnoreCase(isSystemStr)) {
+                spec = spec.and(WordSetSpec.hasIsSystem(true));
+            } else if ("false".equalsIgnoreCase(isSystemStr)) {
+                spec = spec.and(WordSetSpec.hasIsSystem(false));
+            }
+        }
+
+        // filter standaloneOnly (wordsets not inside a topic)
+        if ("true".equalsIgnoreCase(params.get("standaloneOnly"))) {
+            spec = spec.and(WordSetSpec.hasTopicIsNull());
+        }
+
         // Only expose approved wordsets on public listings
         spec = spec.and(WordSetSpec.isModerationApproved());
 

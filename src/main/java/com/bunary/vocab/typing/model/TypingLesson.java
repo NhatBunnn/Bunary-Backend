@@ -2,6 +2,7 @@ package com.bunary.vocab.typing.model;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import com.bunary.vocab.common.model.base.BaseEntity;
 
@@ -47,7 +48,7 @@ public class TypingLesson extends BaseEntity {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "topic_id", nullable = false)
+    @JoinColumn(name = "topic_id", nullable = true)
     private TypingTopic topic;
 
     @Column(nullable = false, length = 120)
@@ -75,6 +76,21 @@ public class TypingLesson extends BaseEntity {
     @Builder.Default
     @Column(nullable = false)
     private Boolean isPublished = true;
+
+    @Column(name = "owner_id")
+    private UUID ownerId;
+
+    @Builder.Default
+    @Column(nullable = false, length = 20)
+    private String visibility = "SYSTEM"; // SYSTEM | PUBLIC | PRIVATE
+
+    @Builder.Default
+    @Column(nullable = false)
+    private Double ratingAvg = 0.0;
+
+    @Builder.Default
+    @Column(nullable = false)
+    private Integer ratingCount = 0;
 
     @Builder.Default
     @OneToMany(mappedBy = "lesson", cascade = CascadeType.ALL, orphanRemoval = true)

@@ -17,6 +17,20 @@ public class WordSetSpec {
         };
     }
 
+    public static Specification<WordSet> hasIsSystem(Boolean isSystem) {
+        return (root, query, cb) -> {
+            if (isSystem == null)
+                return cb.conjunction();
+            if (Boolean.TRUE.equals(isSystem))
+                return cb.isTrue(root.get("isSystem"));
+            return cb.or(cb.isFalse(root.get("isSystem")), cb.isNull(root.get("isSystem")));
+        };
+    }
+
+    public static Specification<WordSet> hasTopicIsNull() {
+        return (root, query, cb) -> cb.isNull(root.get("topic"));
+    }
+
     public static Specification<WordSet> isModerationApproved() {
         return (root, query, cb) -> cb.or(
                 cb.equal(root.get("moderationStatus"), ModerationStatusEnum.APPROVED),

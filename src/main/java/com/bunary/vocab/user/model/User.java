@@ -5,7 +5,6 @@ import com.bunary.vocab.auth.model.RefreshToken;
 import com.bunary.vocab.collection.model.Collection;
 import com.bunary.vocab.setting.model.Setting;
 import com.bunary.vocab.wordset.model.WordSet;
-import com.bunary.vocab.wordset.model.WordSetRating;
 import java.time.Instant;
 import java.util.HashSet;
 import java.util.List;
@@ -149,9 +148,6 @@ public class User {
 
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
     private List<Setting> settings;
-
-    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<WordSetRating> wordSetRatings;
 
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private List<UserWordSetProgress> userWordSetProgresses;

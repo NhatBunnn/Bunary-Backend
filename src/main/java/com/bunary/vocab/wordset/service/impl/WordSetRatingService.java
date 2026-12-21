@@ -1,34 +1,32 @@
 package com.bunary.vocab.wordset.service.impl;
 
-
-import com.bunary.vocab.wordset.service.IWordSetRatingService;
-import java.time.Instant;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
-import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
 import com.bunary.vocab.code.ErrorCode;
-import com.bunary.vocab.notification.dto.response.LegacyNotificationResDTO;
-import com.bunary.vocab.wordset.dto.response.WordSetRatingResDTO;
-import com.bunary.vocab.wordset.dto.request.WordSetRatingReqDTO;
 import com.bunary.vocab.exception.ApiException;
-import com.bunary.vocab.user.mapper.UserMapper;
-import com.bunary.vocab.wordset.mapper.WordSetRatingMapper;
-import com.bunary.vocab.wordset.model.WordSetRating;
-import com.bunary.vocab.wordset.model.WordSetStat;
-import com.bunary.vocab.user.model.User;
-import com.bunary.vocab.wordset.model.WordSet;
-import com.bunary.vocab.user.repository.UserRepository;
-import com.bunary.vocab.wordset.repository.WordSetRatingRepo;
-import com.bunary.vocab.wordset.repository.WordSetRepository;
-import com.bunary.vocab.wordset.repository.WordSetStatRepo;
+import com.bunary.vocab.review.dto.LearningReviewDTO;
+import com.bunary.vocab.review.dto.LearningReviewRequest;
+import com.bunary.vocab.review.model.LearningReview;
+import com.bunary.vocab.review.model.LearningReviewTargetType;
+import com.bunary.vocab.review.repository.LearningReviewRepository;
+import com.bunary.vocab.review.service.LearningReviewService;
 import com.bunary.vocab.security.SecurityUtil;
+import com.bunary.vocab.user.mapper.UserMapper;
+import com.bunary.vocab.user.model.User;
+import com.bunary.vocab.user.repository.UserRepository;
+import com.bunary.vocab.wordset.dto.request.WordSetRatingReqDTO;
+import com.bunary.vocab.wordset.dto.response.WordSetRatingResDTO;
+import com.bunary.vocab.wordset.service.IWordSetRatingService;
 
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
@@ -36,24 +34,38 @@ import lombok.AllArgsConstructor;
 @AllArgsConstructor
 @Service("wordSetRatingService")
 public class WordSetRatingService implements IWordSetRatingService {
-    private final WordSetRatingMapper wordSetRatingMapper;
-    private final WordSetRatingRepo ratingRepo;
+
+    private final LearningReviewRepository reviewRepo;
+    private final LearningReviewService learningReviewService;
     private final SecurityUtil securityUtil;
-    private final WordSetRepository wordSetRepository;
-    private final WordSetStatRepo wordSetStatRepo;
     private final UserMapper userMapper;
     private final UserRepository userRepository;
-    private final SimpMessagingTemplate messagingTemplate;
 
     @Override
     public Page<WordSetRatingResDTO> findAllByWordSetId(long wordSetId, Pageable pageable) {
-        Page<WordSetRating> pages = this.ratingRepo.findAllByWordSet_Id(wordSetId, pageable);
+        Page<LearningReview> pages = reviewRepo.findAllByTargetTypeAndTargetId(
+                LearningReviewTargetType.WORDSET, wordSetId, pageable);
 
-        List<WordSetRatingResDTO> dtos = pages.stream().map((e) -> {
-            WordSetRatingResDTO wDto = this.wordSetRatingMapper.convertToResDTO(e);
-            wDto.setUser(this.userMapper.convertToUserResponseDTO(e.getUser()));
-            return wDto;
-        }).collect(Collectors.toList());
+        Set<UUID> userIds = new HashSet<>();
+        pages.forEach(r -> userIds.add(r.getUserId()));
+        Map<UUID, User> userMap = new HashMap<>();
+        if (!userIds.isEmpty()) {
+            userRepository.findAllById(userIds).forEach(u -> userMap.put(u.getId(), u));
+        }
+
+        List<WordSetRatingResDTO> dtos = pages.stream().map(r -> {
+            WordSetRatingResDTO dto = new WordSetRatingResDTO();
+            dto.setId(r.getId());
+            dto.setValue(r.getRating() != null ? r.getRating() : 0);
+            dto.setComment(r.getComment());
+            dto.setCreatedAt(r.getCreatedAt());
+            dto.setUpdatedAt(r.getUpdatedAt());
+            User u = userMap.get(r.getUserId());
+            if (u != null) {
+                dto.setUser(userMapper.convertToUserResponseDTO(u));
+            }
+            return dto;
+        }).toList();
 
         return new PageImpl<>(dtos, pageable, pages.getTotalElements());
     }
@@ -61,83 +73,39 @@ public class WordSetRatingService implements IWordSetRatingService {
     @Transactional
     @Override
     public WordSetRatingResDTO createOrUpdateRating(WordSetRatingReqDTO ratingReqDTO, long wordSetId) {
-        if (ratingReqDTO.getValue() > 5 || ratingReqDTO.getValue() < 0) {
+        if (ratingReqDTO.getValue() > 5 || ratingReqDTO.getValue() < 1) {
             throw new ApiException(ErrorCode.RATING_NOT_FOUND);
         }
 
-        UUID userId = (UUID.fromString(this.securityUtil.getCurrentUser().get()));
-        WordSet wordset = this.wordSetRepository.findByIdWithUser(wordSetId)
-                .orElseThrow(() -> new ApiException(ErrorCode.ID_NOT_FOUND));
+        UUID userId = UUID.fromString(securityUtil.getCurrentUser().orElseThrow());
+        LearningReviewDTO saved = learningReviewService.addOrUpdateReview(
+                userId,
+                new LearningReviewRequest(
+                        LearningReviewTargetType.WORDSET,
+                        wordSetId,
+                        ratingReqDTO.getValue(),
+                        ratingReqDTO.getComment()
+                ));
 
-        if (wordset == null) {
-            throw new ApiException(ErrorCode.ID_NOT_FOUND);
-        }
-
-        WordSetRating rating = this.ratingRepo.findByWordSetIdAndUserId(wordSetId, userId);
-        if (rating == null) {
-            rating = new WordSetRating();
-            rating.setValue(ratingReqDTO.getValue());
-            rating.setComment(ratingReqDTO.getComment());
-            rating.setWordSet(WordSet.builder().id(wordSetId).build());
-            rating.setUser(User.builder().id(userId).build());
-        } else {
-            rating.setValue(ratingReqDTO.getValue());
-            rating.setComment(ratingReqDTO.getComment());
-        }
-
-        WordSetRating curRating = this.ratingRepo.save(rating);
-        WordSetStat stat = this.wordSetStatRepo.findByWordSetId(wordSetId)
-                .orElseThrow(() -> new ApiException(ErrorCode.ID_NOT_FOUND));
-
-        // update avg rating
-        Long countRating = ratingRepo.countByWordSetId(wordSetId);
-
-        if (countRating >= 2) {
-            // caculate avg rating
-            Double avgRating = ratingRepo.findAvgRatingByWordSet(wordSetId);
-            double roundedAvg = Math.round(avgRating * 10.0) / 10.0;
-
-            stat.setRatingAvg(roundedAvg);
-        }
-
-        stat.setRatingCount(countRating);
-        this.wordSetStatRepo.save(stat);
-
-        // notification
-        User user = this.userRepository.findById(userId).orElseThrow();
-
-        LegacyNotificationResDTO notification = LegacyNotificationResDTO.builder()
-                .type("rate")
-                .message("đã đánh giá bộ từ vựng <strong>" + wordset.getTitle() + "</strong> của bạn")
-                .targetType("wordset")
-                .targetId(Long.toString(wordSetId))
-                .timestamp(Instant.now())
-                .fromUser(this.userMapper.convertToUserResponseDTO(user))
-                .build();
-
-        messagingTemplate.convertAndSendToUser(
-                wordset.getUser().getId().toString(),
-                "/queue/notifications",
-                notification);
-
-        return this.wordSetRatingMapper.convertToResDTO(curRating);
+        WordSetRatingResDTO dto = new WordSetRatingResDTO();
+        dto.setId(saved.getId());
+        dto.setValue(saved.getRating() != null ? saved.getRating() : 0);
+        dto.setComment(saved.getComment());
+        dto.setCreatedAt(saved.getCreatedAt());
+        userRepository.findById(userId).ifPresent(u -> dto.setUser(userMapper.convertToUserResponseDTO(u)));
+        return dto;
     }
 
     @Override
     public void delete(Long ratingId) {
-
-        WordSetRating rating = this.ratingRepo.findById(ratingId)
-                .orElseThrow(() -> new ApiException(ErrorCode.ID_NOT_FOUND));
-
-        ratingRepo.delete(rating);
+        UUID userId = UUID.fromString(securityUtil.getCurrentUser().orElseThrow());
+        learningReviewService.deleteReview(userId, ratingId);
     }
 
     public boolean isOwner(Long ratingId) {
-        UUID currentUserId = UUID.fromString(securityUtil.getCurrentUser().get());
-
-        return ratingRepo.findById(ratingId)
-                .map(r -> r.getUser().getId().equals(currentUserId))
+        UUID currentUserId = UUID.fromString(securityUtil.getCurrentUser().orElseThrow());
+        return reviewRepo.findById(ratingId)
+                .map(r -> r.getUserId().equals(currentUserId))
                 .orElse(false);
     }
-
 }

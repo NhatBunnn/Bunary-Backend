@@ -38,6 +38,8 @@ public class WordSetReponseDTO {
 
     private VisibilityEnum visibility;
 
+    private Boolean isSystem;
+
     private ModerationStatusEnum moderationStatus;
 
     private String moderationReason;

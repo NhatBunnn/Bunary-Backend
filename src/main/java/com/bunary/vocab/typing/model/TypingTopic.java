@@ -2,6 +2,7 @@ package com.bunary.vocab.typing.model;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import com.bunary.vocab.common.model.base.BaseEntity;
 
@@ -71,6 +72,13 @@ public class TypingTopic extends BaseEntity {
     @Builder.Default
     @Column(nullable = false)
     private Boolean isPublished = true;
+
+    @Column(name = "owner_id")
+    private UUID ownerId;
+
+    @Builder.Default
+    @Column(nullable = false, length = 20)
+    private String visibility = "SYSTEM"; // SYSTEM | PUBLIC | PRIVATE
 
     @Builder.Default
     @OneToMany(mappedBy = "topic", cascade = CascadeType.ALL, orphanRemoval = true)

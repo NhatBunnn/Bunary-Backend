@@ -3,9 +3,11 @@ package com.bunary.vocab.typing.service.impl;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
@@ -18,6 +20,7 @@ import com.bunary.vocab.typing.dto.TypingAttemptResponse;
 import com.bunary.vocab.typing.dto.TypingLessonDTO;
 import com.bunary.vocab.typing.dto.TypingSentenceDTO;
 import com.bunary.vocab.typing.dto.TypingTopicDTO;
+import com.bunary.vocab.typing.dto.TypingUgcOverviewDTO;
 import com.bunary.vocab.typing.model.TypingLesson;
 import com.bunary.vocab.typing.model.TypingSentence;
 import com.bunary.vocab.typing.model.TypingTopic;
@@ -26,6 +29,8 @@ import com.bunary.vocab.typing.repository.TypingLessonRepository;
 import com.bunary.vocab.typing.repository.TypingTopicRepository;
 import com.bunary.vocab.typing.repository.UserTypingLessonProgressRepository;
 import com.bunary.vocab.typing.service.TypingService;
+import com.bunary.vocab.user.model.User;
+import com.bunary.vocab.user.repository.UserRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -33,26 +38,46 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class TypingServiceImpl implements TypingService {
 
+    private static final int MAX_USER_TOPICS = 50;
+    private static final int MAX_USER_LESSONS = 100;
+    private static final int MAX_SENTENCES_PER_LESSON = 100;
+
     private final TypingTopicRepository topicRepository;
     private final TypingLessonRepository lessonRepository;
     private final UserTypingLessonProgressRepository progressRepository;
+    private final UserRepository userRepository;
 
     @Override
     @Transactional(readOnly = true)
     public List<TypingTopicDTO> getPublishedTopics(UUID userId) {
         Map<Long, UserTypingLessonProgress> progressMap = loadProgressMap(userId);
-        return topicRepository.findAllByIsPublishedTrueOrderBySortOrderAscIdAsc()
+        return topicRepository.findAllByOwnerIdIsNullAndIsPublishedTrueOrderBySortOrderAscIdAsc()
                 .stream()
-                .map(topic -> toDto(topic, true, progressMap))
+                .map(topic -> toDto(topic, true, progressMap, userId, Map.of()))
                 .toList();
     }
 
     @Override
     @Transactional(readOnly = true)
     public TypingTopicDTO getPublishedTopicBySlug(String slug, UUID userId) {
-        TypingTopic topic = topicRepository.findBySlugAndIsPublishedTrue(slug)
+        TypingTopic topic = topicRepository.findBySlug(slug)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy chủ đề luyện gõ"));
-        return toDto(topic, true, loadProgressMap(userId));
+
+        if (topic.getOwnerId() == null) {
+            if (!Boolean.TRUE.equals(topic.getIsPublished())) {
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy chủ đề luyện gõ");
+            }
+        } else {
+            boolean isOwner = userId != null && topic.getOwnerId().equals(userId);
+            if (!"PUBLIC".equalsIgnoreCase(topic.getVisibility()) && !isOwner) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có quyền xem chủ đề riêng tư này");
+            }
+        }
+
+        Map<UUID, String> authorNames = resolveAuthorNames(
+                topic.getOwnerId() != null ? List.of(topic.getOwnerId()) : List.of()
+        );
+        return toDto(topic, topic.getOwnerId() == null, loadProgressMap(userId), userId, authorNames);
     }
 
     @Override
@@ -121,10 +146,208 @@ public class TypingServiceImpl implements TypingService {
 
     @Override
     @Transactional(readOnly = true)
+    public TypingUgcOverviewDTO getUgcOverview(UUID userId) {
+        Map<Long, TypingTopic> topicMap = new LinkedHashMap<>();
+        if (userId != null) {
+            for (TypingTopic t : topicRepository.findAllByOwnerIdOrderByIdDesc(userId)) {
+                topicMap.put(t.getId(), t);
+            }
+        }
+        for (TypingTopic t : topicRepository.findAllByOwnerIdIsNotNullAndVisibilityOrderByIdDesc("PUBLIC")) {
+            topicMap.putIfAbsent(t.getId(), t);
+        }
+
+        Map<Long, TypingLesson> lessonMap = new LinkedHashMap<>();
+        if (userId != null) {
+            for (TypingLesson l : lessonRepository.findAllByTopicIsNullAndOwnerIdOrderByIdDesc(userId)) {
+                lessonMap.put(l.getId(), l);
+            }
+        }
+        for (TypingLesson l : lessonRepository.findAllByTopicIsNullAndVisibilityOrderByIdDesc("PUBLIC")) {
+            lessonMap.putIfAbsent(l.getId(), l);
+        }
+
+        Set<UUID> authorIds = new HashSet<>();
+        topicMap.values().forEach(t -> {
+            if (t.getOwnerId() != null) authorIds.add(t.getOwnerId());
+        });
+        lessonMap.values().forEach(l -> {
+            if (l.getOwnerId() != null) authorIds.add(l.getOwnerId());
+        });
+
+        Map<UUID, String> authorNames = resolveAuthorNames(authorIds);
+        Map<Long, UserTypingLessonProgress> progressMap = loadProgressMap(userId);
+
+        List<TypingTopicDTO> topicDtos = topicMap.values().stream()
+                .map(t -> toDto(t, false, progressMap, userId, authorNames))
+                .toList();
+
+        List<TypingLessonDTO> lessonDtos = lessonMap.values().stream()
+                .map(l -> toLessonDto(l, progressMap, userId, authorNames))
+                .toList();
+
+        return TypingUgcOverviewDTO.builder()
+                .topics(topicDtos)
+                .standaloneLessons(lessonDtos)
+                .build();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public TypingLessonDTO getStandaloneLessonBySlug(String slug, UUID userId) {
+        TypingLesson lesson = lessonRepository.findBySlugAndTopicIsNull(slug)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy bài học"));
+
+        boolean isOwner = userId != null && lesson.getOwnerId() != null && lesson.getOwnerId().equals(userId);
+        if (!"PUBLIC".equalsIgnoreCase(lesson.getVisibility()) && !isOwner) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có quyền xem bài học riêng tư này");
+        }
+
+        Map<UUID, String> authorNames = resolveAuthorNames(
+                lesson.getOwnerId() != null ? List.of(lesson.getOwnerId()) : List.of()
+        );
+        return toLessonDto(lesson, loadProgressMap(userId), userId, authorNames);
+    }
+
+    @Override
+    @Transactional
+    public TypingTopicDTO createUserTopic(UUID userId, TypingTopicDTO dto) {
+        if (topicRepository.countByOwnerId(userId) >= MAX_USER_TOPICS) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Bạn đã đạt giới hạn tối đa " + MAX_USER_TOPICS + " Topic tự tạo.");
+        }
+        String title = safe(dto.getTitle(), "");
+        if (title.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tên Topic không được để trống");
+        }
+
+        String visibility = normalizeVisibility(dto.getVisibility());
+        String slug = buildUniqueTopicSlug(title);
+
+        TypingTopic topic = TypingTopic.builder()
+                .slug(slug)
+                .title(title)
+                .titleVi(safe(dto.getTitleVi(), "Chủ đề tự tạo"))
+                .description(safe(dto.getDescription(), "Chủ đề luyện viết do người dùng tạo."))
+                .iconKey(safe(dto.getIconKey(), "laptop"))
+                .beginnerDesc("Bài cơ bản trong chủ đề")
+                .intermediateDesc("Bài trung cấp trong chủ đề")
+                .advancedDesc("Bài nâng cao trong chủ đề")
+                .sortOrder(0)
+                .isPublished(true)
+                .ownerId(userId)
+                .visibility(visibility)
+                .build();
+
+        if (dto.getLessons() != null) {
+            int idx = 1;
+            for (TypingLessonDTO lDto : dto.getLessons()) {
+                if (lDto.getTitle() == null || lDto.getTitle().isBlank()) continue;
+                TypingLesson lesson = buildUserLessonEntity(topic, userId, visibility, lDto, idx);
+                topic.getLessons().add(lesson);
+                idx++;
+            }
+        }
+
+        TypingTopic saved = topicRepository.save(topic);
+        Map<UUID, String> authorNames = resolveAuthorNames(List.of(userId));
+        return toDto(saved, false, Map.of(), userId, authorNames);
+    }
+
+    @Override
+    @Transactional
+    public TypingLessonDTO createUserLesson(UUID userId, TypingLessonDTO dto) {
+        if (lessonRepository.countByOwnerId(userId) >= MAX_USER_LESSONS) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Bạn đã đạt giới hạn tối đa " + MAX_USER_LESSONS + " bài học tự tạo.");
+        }
+        String title = safe(dto.getTitle(), "");
+        if (title.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tên bài học không được để trống");
+        }
+        if (dto.getSentences() == null || dto.getSentences().stream().noneMatch(s -> s.getEn() != null && !s.getEn().isBlank())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Bài học phải có ít nhất 1 câu tiếng Anh");
+        }
+
+        TypingTopic parentTopic = null;
+        String visibility = normalizeVisibility(dto.getVisibility());
+        int order = 1;
+
+        if (dto.getTargetTopicId() != null) {
+            parentTopic = topicRepository.findById(dto.getTargetTopicId())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy Topic đích"));
+            if (!userId.equals(parentTopic.getOwnerId())) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không phải chủ sở hữu Topic này");
+            }
+            visibility = parentTopic.getVisibility();
+            order = parentTopic.getLessons().size() + 1;
+        }
+
+        TypingLesson lesson = buildUserLessonEntity(parentTopic, userId, visibility, dto, order);
+        TypingLesson saved = lessonRepository.save(lesson);
+        Map<UUID, String> authorNames = resolveAuthorNames(List.of(userId));
+        return toLessonDto(saved, Map.of(), userId, authorNames);
+    }
+
+    @Override
+    @Transactional
+    public void deleteUserTopic(UUID userId, Long topicId) {
+        TypingTopic topic = topicRepository.findById(topicId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy Topic"));
+        if (!userId.equals(topic.getOwnerId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có quyền xoá Topic này");
+        }
+        topicRepository.delete(topic);
+    }
+
+    @Override
+    @Transactional
+    public void deleteUserLesson(UUID userId, Long lessonId) {
+        TypingLesson lesson = lessonRepository.findById(lessonId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy bài học"));
+        if (!userId.equals(lesson.getOwnerId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có quyền xoá bài học này");
+        }
+        lessonRepository.delete(lesson);
+    }
+
+    @Override
+    @Transactional
+    public TypingTopicDTO toggleUserTopicVisibility(UUID userId, Long topicId) {
+        TypingTopic topic = topicRepository.findById(topicId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy Topic"));
+        if (!userId.equals(topic.getOwnerId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có quyền sửa Topic này");
+        }
+        String nextVis = "PUBLIC".equalsIgnoreCase(topic.getVisibility()) ? "PRIVATE" : "PUBLIC";
+        topic.setVisibility(nextVis);
+        for (TypingLesson l : topic.getLessons()) {
+            l.setVisibility(nextVis);
+        }
+        TypingTopic saved = topicRepository.save(topic);
+        return toDto(saved, false, loadProgressMap(userId), userId, resolveAuthorNames(List.of(userId)));
+    }
+
+    @Override
+    @Transactional
+    public TypingLessonDTO toggleUserLessonVisibility(UUID userId, Long lessonId) {
+        TypingLesson lesson = lessonRepository.findById(lessonId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy bài học"));
+        if (!userId.equals(lesson.getOwnerId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có quyền sửa bài học này");
+        }
+        String nextVis = "PUBLIC".equalsIgnoreCase(lesson.getVisibility()) ? "PRIVATE" : "PUBLIC";
+        lesson.setVisibility(nextVis);
+        TypingLesson saved = lessonRepository.save(lesson);
+        return toLessonDto(saved, loadProgressMap(userId), userId, resolveAuthorNames(List.of(userId)));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<TypingTopicDTO> getAllTopicsForAdmin() {
         return topicRepository.findAllByOrderBySortOrderAscIdAsc()
                 .stream()
-                .map(topic -> toDto(topic, false, Map.of()))
+                .map(topic -> toDto(topic, false, Map.of(), null, Map.of()))
                 .toList();
     }
 
@@ -211,7 +434,7 @@ public class TypingServiceImpl implements TypingService {
         }
 
         TypingTopic saved = topicRepository.save(topic);
-        return toDto(saved, false, Map.of());
+        return toDto(saved, false, Map.of(), null, Map.of());
     }
 
     @Override
@@ -220,7 +443,7 @@ public class TypingServiceImpl implements TypingService {
         TypingTopic topic = topicRepository.findBySlug(slug)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy chủ đề"));
         topic.setIsPublished(!Boolean.TRUE.equals(topic.getIsPublished()));
-        return toDto(topicRepository.save(topic), false, Map.of());
+        return toDto(topicRepository.save(topic), false, Map.of(), null, Map.of());
     }
 
     @Override
@@ -240,7 +463,12 @@ public class TypingServiceImpl implements TypingService {
         return map;
     }
 
-    private TypingTopicDTO toDto(TypingTopic topic, boolean publishedOnly, Map<Long, UserTypingLessonProgress> progressMap) {
+    private TypingTopicDTO toDto(
+            TypingTopic topic,
+            boolean publishedOnly,
+            Map<Long, UserTypingLessonProgress> progressMap,
+            UUID currentUserId,
+            Map<UUID, String> authorNames) {
         Map<String, String> levelDescs = new LinkedHashMap<>();
         levelDescs.put("BEGINNER", safe(topic.getBeginnerDesc(), "Những tình huống cơ bản hằng ngày"));
         levelDescs.put("INTERMEDIATE", safe(topic.getIntermediateDesc(), "Giao tiếp tự nhiên và xử lý tình huống"));
@@ -249,40 +477,27 @@ public class TypingServiceImpl implements TypingService {
         List<TypingLessonDTO> lessonDtos = new ArrayList<>();
         for (TypingLesson lesson : topic.getLessons()) {
             if (publishedOnly && !Boolean.TRUE.equals(lesson.getIsPublished())) continue;
-            UserTypingLessonProgress prog = progressMap.get(lesson.getId());
-
-            List<TypingSentenceDTO> sentenceDtos = lesson.getSentences().stream()
-                    .map(s -> TypingSentenceDTO.builder()
-                            .id(s.getId())
-                            .order(s.getSortOrder())
-                            .en(s.getContentEn())
-                            .vi(s.getMeaningVi())
-                            .context(s.getContextNote())
-                            .chunk(s.getHighlightChunk())
-                            .note(s.getGrammarNote())
-                            .audioUrl(s.getAudioUrl())
-                            .partNumber(s.getPartNumber() != null ? s.getPartNumber() : 1)
-                            .partTitle(s.getPartTitle())
-                            .grammarStt(s.getGrammarStt())
-                            .grammarTitle(s.getGrammarTitle())
-                            .alternatives(s.getAlternatives() != null ? s.getAlternatives() : List.of())
-                            .build())
-                    .toList();
-
-            lessonDtos.add(TypingLessonDTO.builder()
-                    .id(lesson.getId())
-                    .slug(lesson.getSlug())
-                    .title(lesson.getTitle())
-                    .group(lesson.getLevelGroup())
-                    .cefr(lesson.getCefrLevel())
-                    .order(lesson.getSortOrder())
-                    .passAccuracy(lesson.getPassAccuracy())
-                    .isPublished(lesson.getIsPublished())
-                    .done(prog != null && Boolean.TRUE.equals(prog.getIsCompleted()))
-                    .bestTestAccuracy(prog != null ? prog.getBestTestAccuracy() : 0)
-                    .sentences(sentenceDtos)
-                    .build());
+            lessonDtos.add(toLessonDto(lesson, progressMap, currentUserId, authorNames));
         }
+
+        boolean isOwner = currentUserId != null && topic.getOwnerId() != null && topic.getOwnerId().equals(currentUserId);
+        String authorName = topic.getOwnerId() == null
+                ? "Bunary"
+                : (isOwner ? "Bạn" : authorNames.getOrDefault(topic.getOwnerId(), "Người dùng"));
+
+        int totalRatingCount = 0;
+        double weightedRatingSum = 0.0;
+        for (TypingLessonDTO lDto : lessonDtos) {
+            int lCount = lDto.getRatingCount() != null ? lDto.getRatingCount() : 0;
+            double lAvg = lDto.getRatingAvg() != null ? lDto.getRatingAvg() : 0.0;
+            if (lCount > 0) {
+                totalRatingCount += lCount;
+                weightedRatingSum += lAvg * lCount;
+            }
+        }
+        double topicRatingAvg = totalRatingCount > 0
+                ? Math.round((weightedRatingSum / totalRatingCount) * 10.0) / 10.0
+                : 0.0;
 
         return TypingTopicDTO.builder()
                 .id(topic.getId())
@@ -294,8 +509,155 @@ public class TypingServiceImpl implements TypingService {
                 .levelDescriptions(levelDescs)
                 .sortOrder(topic.getSortOrder())
                 .isPublished(topic.getIsPublished())
+                .ownerId(topic.getOwnerId())
+                .authorName(authorName)
+                .visibility(topic.getVisibility() != null ? topic.getVisibility() : "SYSTEM")
+                .isOwner(isOwner)
+                .ratingAvg(topicRatingAvg)
+                .ratingCount(totalRatingCount)
                 .lessons(lessonDtos)
                 .build();
+    }
+
+    private TypingLessonDTO toLessonDto(
+            TypingLesson lesson,
+            Map<Long, UserTypingLessonProgress> progressMap,
+            UUID currentUserId,
+            Map<UUID, String> authorNames) {
+        UserTypingLessonProgress prog = progressMap.get(lesson.getId());
+
+        List<TypingSentenceDTO> sentenceDtos = lesson.getSentences().stream()
+                .map(s -> TypingSentenceDTO.builder()
+                        .id(s.getId())
+                        .order(s.getSortOrder())
+                        .en(s.getContentEn())
+                        .vi(s.getMeaningVi())
+                        .context(s.getContextNote())
+                        .chunk(s.getHighlightChunk())
+                        .note(s.getGrammarNote())
+                        .audioUrl(s.getAudioUrl())
+                        .partNumber(s.getPartNumber() != null ? s.getPartNumber() : 1)
+                        .partTitle(s.getPartTitle())
+                        .grammarStt(s.getGrammarStt())
+                        .grammarTitle(s.getGrammarTitle())
+                        .alternatives(s.getAlternatives() != null ? s.getAlternatives() : List.of())
+                        .build())
+                .toList();
+
+        boolean isOwner = currentUserId != null && lesson.getOwnerId() != null && lesson.getOwnerId().equals(currentUserId);
+        String authorName = lesson.getOwnerId() == null
+                ? "Bunary"
+                : (isOwner ? "Bạn" : authorNames.getOrDefault(lesson.getOwnerId(), "Người dùng"));
+
+        return TypingLessonDTO.builder()
+                .id(lesson.getId())
+                .slug(lesson.getSlug())
+                .title(lesson.getTitle())
+                .group(lesson.getLevelGroup())
+                .cefr(lesson.getCefrLevel())
+                .order(lesson.getSortOrder())
+                .passAccuracy(lesson.getPassAccuracy())
+                .isPublished(lesson.getIsPublished())
+                .targetTopicId(lesson.getTopic() != null ? lesson.getTopic().getId() : null)
+                .topicSlug(lesson.getTopic() != null ? lesson.getTopic().getSlug() : null)
+                .ownerId(lesson.getOwnerId())
+                .authorName(authorName)
+                .visibility(lesson.getVisibility() != null ? lesson.getVisibility() : "SYSTEM")
+                .isOwner(isOwner)
+                .ratingAvg(lesson.getRatingAvg() != null ? lesson.getRatingAvg() : 0.0)
+                .ratingCount(lesson.getRatingCount() != null ? lesson.getRatingCount() : 0)
+                .done(prog != null && Boolean.TRUE.equals(prog.getIsCompleted()))
+                .bestTestAccuracy(prog != null ? prog.getBestTestAccuracy() : 0)
+                .sentences(sentenceDtos)
+                .build();
+    }
+
+    private TypingLesson buildUserLessonEntity(
+            TypingTopic parentTopic,
+            UUID userId,
+            String visibility,
+            TypingLessonDTO lDto,
+            int order) {
+        String cefr = normalizeCefr(lDto.getCefr());
+        String group = (lDto.getGroup() != null && !lDto.getGroup().isBlank())
+                ? normalizeGroup(lDto.getGroup())
+                : cefrToGroup(cefr);
+        String slug = "u-" + sanitizeSlug(lDto.getTitle(), "lesson") + "-" + UUID.randomUUID().toString().substring(0, 6);
+
+        TypingLesson lesson = TypingLesson.builder()
+                .topic(parentTopic)
+                .slug(slug)
+                .title(safe(lDto.getTitle(), "Bài học " + order))
+                .levelGroup(group)
+                .cefrLevel(cefr)
+                .sortOrder(order)
+                .passAccuracy(lDto.getPassAccuracy() != null ? lDto.getPassAccuracy() : 80)
+                .isPublished(true)
+                .ownerId(userId)
+                .visibility(visibility)
+                .build();
+
+        if (lDto.getSentences() != null) {
+            int sIdx = 1;
+            for (TypingSentenceDTO sDto : lDto.getSentences()) {
+                if (sDto.getEn() == null || sDto.getEn().isBlank()) continue;
+                if (sIdx > MAX_SENTENCES_PER_LESSON) break;
+                int partNum = sDto.getPartNumber() != null ? Math.max(1, sDto.getPartNumber()) : 1;
+                TypingSentence sentence = TypingSentence.builder()
+                        .lesson(lesson)
+                        .sortOrder(sIdx)
+                        .contentEn(sDto.getEn().trim())
+                        .meaningVi(safe(sDto.getVi(), ""))
+                        .contextNote(safe(sDto.getContext(), ""))
+                        .highlightChunk(safe(sDto.getChunk(), ""))
+                        .grammarNote(safe(sDto.getNote(), ""))
+                        .audioUrl(sDto.getAudioUrl())
+                        .partNumber(partNum)
+                        .partTitle(sDto.getPartTitle() != null && !sDto.getPartTitle().isBlank()
+                                ? sDto.getPartTitle().trim()
+                                : "Đoạn " + partNum)
+                        .grammarStt(sDto.getGrammarStt() != null && !sDto.getGrammarStt().isBlank()
+                                ? sDto.getGrammarStt().trim()
+                                : null)
+                        .grammarTitle(sDto.getGrammarTitle() != null && !sDto.getGrammarTitle().isBlank()
+                                ? sDto.getGrammarTitle().trim()
+                                : null)
+                        .alternatives(sDto.getAlternatives() != null ? sDto.getAlternatives() : new ArrayList<>())
+                        .build();
+                lesson.getSentences().add(sentence);
+                sIdx++;
+            }
+        }
+        return lesson;
+    }
+
+    private Map<UUID, String> resolveAuthorNames(java.util.Collection<UUID> ids) {
+        if (ids == null || ids.isEmpty()) return Map.of();
+        Map<UUID, String> map = new HashMap<>();
+        for (User u : userRepository.findAllById(ids)) {
+            String display = safe(u.getFullName(), safe(u.getNickname(), safe(u.getUsername(), "Người dùng")));
+            map.put(u.getId(), display);
+        }
+        return map;
+    }
+
+    private String buildUniqueTopicSlug(String title) {
+        String base = "u-" + sanitizeSlug(title, "topic") + "-" + UUID.randomUUID().toString().substring(0, 6);
+        while (topicRepository.existsBySlug(base)) {
+            base = "u-" + sanitizeSlug(title, "topic") + "-" + UUID.randomUUID().toString().substring(0, 6);
+        }
+        return base;
+    }
+
+    private String normalizeVisibility(String vis) {
+        if ("PUBLIC".equalsIgnoreCase(vis)) return "PUBLIC";
+        return "PRIVATE";
+    }
+
+    private String cefrToGroup(String cefr) {
+        if ("A1".equals(cefr) || "A2".equals(cefr)) return "BEGINNER";
+        if ("C1".equals(cefr) || "C2".equals(cefr)) return "ADVANCED";
+        return "INTERMEDIATE";
     }
 
     private String sanitizeSlug(String raw, String fallbackTitle) {
